@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morphing Text Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Arial Black', Arial, sans-serif;
+  }
+  .container { text-align: center; }
+  .morph-wrapper {
+    position: relative;
+    height: clamp(5rem, 14vw, 12rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .morph-text {
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    font-weight: 900;
+    position: absolute;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    filter: blur(8px);
+    transition: opacity 0.6s ease, filter 0.6s ease;
+  }
+  .morph-text.active {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  .morph-text.exit {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  .label {
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin-top: 2rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="morph-wrapper" id="wrapper"></div>
+  <div class="label">Morphing Text Effect</div>
+</div>
+<script>
+  const words = ['디자인', '개발', '창작', '혁신'];
+  const wrapper = document.getElementById('wrapper');
+  let currentIndex = 0;
+
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.className = 'morph-text';
+    span.textContent = word;
+    if (i === 0) span.classList.add('active');
+    wrapper.appendChild(span);
+  });
+
+  const spans = wrapper.querySelectorAll('.morph-text');
+
+  function morphNext() {
+    const current = spans[currentIndex];
+    current.classList.remove('active');
+    current.classList.add('exit');
+
+    currentIndex = (currentIndex + 1) % words.length;
+    const next = spans[currentIndex];
+
+    setTimeout(() => {
+      current.classList.remove('exit');
+      next.classList.add('active');
+    }, 600);
+  }
+
+  setInterval(morphNext, 2200);
+</script>
+</body>
+</html>

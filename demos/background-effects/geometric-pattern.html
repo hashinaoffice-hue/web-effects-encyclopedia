@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometric Pattern Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0f0f11;
+  }
+  canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="title">Geometric Pattern</div>
+<script>
+(function() {
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var shapes = [];
+  var SPACING = 120;
+
+  var palette = [
+    { h: 270, s: 60, l: 55 },
+    { h: 200, s: 70, l: 50 },
+    { h: 330, s: 50, l: 55 },
+    { h: 160, s: 60, l: 45 },
+    { h: 50, s: 50, l: 50 }
+  ];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    initShapes();
+  }
+
+  function initShapes() {
+    shapes = [];
+    var cols = Math.ceil(W / SPACING) + 2;
+    var rows = Math.ceil(H / SPACING) + 2;
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var type = (r + c) % 3;
+        var col = palette[Math.floor(Math.random() * palette.length)];
+        shapes.push({
+          x: c * SPACING,
+          y: r * SPACING,
+          type: type,
+          size: 20 + Math.random() * 15,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.008,
+          phaseOffset: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.5 + Math.random() * 1.5,
+          color: col
+        });
+      }
+    }
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  var time = 0;
+
+  function drawTriangle(x, y, size, rotation) {
+    ctx.beginPath();
+    for (var i = 0; i < 3; i++) {
+      var angle = rotation + (i * Math.PI * 2 / 3) - Math.PI / 2;
+      var px = x + Math.cos(angle) * size;
+      var py = y + Math.sin(angle) * size;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawHexagon(x, y, size, rotation) {
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var angle = rotation + (i * Math.PI * 2 / 6);
+      var px = x + Math.cos(angle) * size;
+      var py = y + Math.sin(angle) * size;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function animate() {
+    ctx.fillStyle = '#0f0f11';
+    ctx.fillRect(0, 0, W, H);
+
+    time += 0.016;
+
+    for (var i = 0; i < shapes.length; i++) {
+      var s = shapes[i];
+      s.rotation += s.rotationSpeed;
+
+      var pulse = Math.sin(time * s.pulseSpeed + s.phaseOffset);
+      var alpha = 0.08 + (pulse + 1) * 0.12;
+      var currentSize = s.size + pulse * 4;
+
+      var hsl = 'hsla(' + s.color.h + ', ' + s.color.s + '%, ' + s.color.l + '%, ' + alpha + ')';
+      var strokeHsl = 'hsla(' + s.color.h + ', ' + s.color.s + '%, ' + s.color.l + '%, ' + (alpha * 1.5) + ')';
+
+      ctx.fillStyle = hsl;
+      ctx.strokeStyle = strokeHsl;
+      ctx.lineWidth = 1;
+
+      if (s.type === 0) {
+        drawTriangle(s.x, s.y, currentSize, s.rotation);
+      } else if (s.type === 1) {
+        drawHexagon(s.x, s.y, currentSize, s.rotation);
+      } else {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, currentSize, 0, Math.PI * 2);
+      }
+
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
+</body>
+</html>

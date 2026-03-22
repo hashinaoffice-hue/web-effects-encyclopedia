@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Ripple Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; overflow: hidden; }
+  canvas { display: block; }
+  .info {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    font-family: system-ui, sans-serif; color: #fff; opacity: 0.4;
+    font-size: 0.85rem; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="info">Click anywhere to create ripples</div>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const ripples = [];
+const rippleColors = ['#8b5cf6','#06b6d4','#22c55e','#f59e0b','#ec4899'];
+
+function addRipple(x, y) {
+  const color = rippleColors[Math.floor(Math.random() * rippleColors.length)];
+  ripples.push({ x, y, radius: 0, maxRadius: 150 + Math.random() * 100, life: 1, color, rings: 4 + Math.floor(Math.random() * 3) });
+}
+
+canvas.addEventListener('click', e => addRipple(e.clientX, e.clientY));
+
+// Auto ripples
+setInterval(() => {
+  addRipple(Math.random() * W, Math.random() * H);
+}, 1500);
+
+function frame() {
+  ctx.fillStyle = 'rgba(15, 15, 17, 0.08)';
+  ctx.fillRect(0, 0, W, H);
+
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i];
+    r.radius += 2;
+    r.life = 1 - r.radius / r.maxRadius;
+
+    if (r.life <= 0) {
+      ripples.splice(i, 1);
+      continue;
+    }
+
+    for (let ring = 0; ring < r.rings; ring++) {
+      const ringRadius = r.radius - ring * 18;
+      if (ringRadius <= 0) continue;
+      const alpha = r.life * (1 - ring / r.rings) * 0.6;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, ringRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 2 - ring * 0.3;
+      ctx.stroke();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

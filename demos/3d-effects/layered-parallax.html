@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layered Parallax</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  h1 {
+    position: fixed;
+    top: 30px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #22c55e, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    z-index: 10;
+  }
+  .hint {
+    position: fixed;
+    top: 75px;
+    color: #888;
+    font-size: 0.95rem;
+    z-index: 10;
+  }
+  .parallax-scene {
+    position: relative;
+    width: 800px;
+    height: 500px;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .layer {
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    width: calc(100% + 80px);
+    height: calc(100% + 80px);
+    transition: transform 0.15s ease-out;
+  }
+  /* Sky / background */
+  .layer-sky {
+    background: linear-gradient(180deg, #0c1445 0%, #1a1a3e 40%, #2d1b4e 70%, #3b1f5b 100%);
+  }
+  /* Stars */
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+  /* Mountains */
+  .layer-mountains {
+    bottom: -40px;
+    top: auto;
+    height: 350px;
+  }
+  .mountain {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+  }
+  .mountain-1 {
+    left: 5%;
+    border-width: 0 180px 220px 180px;
+    border-color: transparent transparent #1a1f3a transparent;
+  }
+  .mountain-2 {
+    left: 30%;
+    border-width: 0 220px 280px 220px;
+    border-color: transparent transparent #161b32 transparent;
+  }
+  .mountain-3 {
+    right: 5%;
+    border-width: 0 200px 240px 200px;
+    border-color: transparent transparent #1e2340 transparent;
+  }
+  /* Trees */
+  .layer-trees {
+    bottom: -40px;
+    top: auto;
+    height: 250px;
+  }
+  .tree {
+    position: absolute;
+    bottom: 0;
+  }
+  .tree-trunk {
+    width: 8px;
+    height: 30px;
+    background: #2a1f1a;
+    margin: 0 auto;
+  }
+  .tree-top {
+    width: 0;
+    height: 0;
+    border-style: solid;
+  }
+  .tree-top-1 {
+    border-width: 0 25px 60px 25px;
+    border-color: transparent transparent #0f3a2a transparent;
+  }
+  .tree-top-2 {
+    border-width: 0 20px 50px 20px;
+    border-color: transparent transparent #1a4a35 transparent;
+  }
+  .tree-top-3 {
+    border-width: 0 30px 70px 30px;
+    border-color: transparent transparent #0d3525 transparent;
+  }
+  /* Ground / foreground */
+  .layer-ground {
+    bottom: -40px;
+    top: auto;
+    height: 140px;
+    background: linear-gradient(180deg, transparent 0%, #111827 30%, #0f1623 100%);
+  }
+  .ground-detail {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(34,197,94,0.15), transparent);
+  }
+  /* Moon */
+  .moon {
+    position: absolute;
+    top: 50px;
+    right: 120px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fef3c7, #fde68a);
+    box-shadow: 0 0 40px rgba(253, 230, 138, 0.3), 0 0 80px rgba(253, 230, 138, 0.1);
+  }
+</style>
+</head>
+<body>
+  <h1>Layered Parallax</h1>
+  <p class="hint">마우스를 움직여보세요</p>
+  <div class="parallax-scene" id="scene">
+    <div class="layer layer-sky" data-depth="0.1">
+      <div class="moon"></div>
+      <div class="star" style="top:15%;left:10%"></div>
+      <div class="star" style="top:8%;left:25%"></div>
+      <div class="star" style="top:20%;left:45%"></div>
+      <div class="star" style="top:12%;left:60%"></div>
+      <div class="star" style="top:5%;left:75%"></div>
+      <div class="star" style="top:18%;left:85%"></div>
+      <div class="star" style="top:25%;left:35%"></div>
+      <div class="star" style="top:10%;left:50%"></div>
+      <div class="star" style="top:22%;left:15%"></div>
+      <div class="star" style="top:7%;left:90%"></div>
+    </div>
+    <div class="layer layer-mountains" data-depth="0.25">
+      <div class="mountain mountain-1"></div>
+      <div class="mountain mountain-2"></div>
+      <div class="mountain mountain-3"></div>
+    </div>
+    <div class="layer layer-trees" data-depth="0.5">
+      <div class="tree" style="left:8%"><div class="tree-top tree-top-1"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:15%"><div class="tree-top tree-top-2"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:25%"><div class="tree-top tree-top-3"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:40%"><div class="tree-top tree-top-1"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:55%"><div class="tree-top tree-top-2"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:65%"><div class="tree-top tree-top-3"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:78%"><div class="tree-top tree-top-1"></div><div class="tree-trunk"></div></div>
+      <div class="tree" style="left:88%"><div class="tree-top tree-top-2"></div><div class="tree-trunk"></div></div>
+    </div>
+    <div class="layer layer-ground" data-depth="0.8">
+      <div class="ground-detail"></div>
+    </div>
+  </div>
+<script>
+(function() {
+  var scene = document.getElementById('scene');
+  var layers = scene.querySelectorAll('.layer');
+
+  document.addEventListener('mousemove', function(e) {
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    var dx = (e.clientX - cx) / cx;
+    var dy = (e.clientY - cy) / cy;
+
+    layers.forEach(function(layer) {
+      var depth = parseFloat(layer.getAttribute('data-depth'));
+      var moveX = dx * depth * 30;
+      var moveY = dy * depth * 20;
+      layer.style.transform = 'translate(' + moveX + 'px, ' + moveY + 'px)';
+    });
+  });
+})();
+</script>
+</body>
+</html>

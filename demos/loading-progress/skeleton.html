@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skeleton Loader</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+    gap: 48px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .card-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  /* Skeleton base */
+  .skeleton {
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%);
+    animation: shimmer 1.8s ease-in-out infinite;
+    transform: translateX(-100%);
+  }
+  @keyframes shimmer {
+    to { transform: translateX(100%); }
+  }
+
+  /* Card skeleton */
+  .skel-card {
+    width: 280px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .skel-image { width: 100%; height: 140px; border-radius: 8px; margin-bottom: 16px; }
+  .skel-title { width: 70%; height: 16px; border-radius: 4px; margin-bottom: 10px; }
+  .skel-text { width: 100%; height: 12px; border-radius: 4px; margin-bottom: 8px; }
+  .skel-text-short { width: 60%; height: 12px; border-radius: 4px; }
+
+  /* Profile skeleton */
+  .skel-profile {
+    width: 280px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .skel-profile-header { display: flex; align-items: center; gap: 14px; }
+  .skel-avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+  .skel-profile-info { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .skel-name { width: 55%; height: 14px; border-radius: 4px; }
+  .skel-handle { width: 35%; height: 10px; border-radius: 4px; }
+  .skel-bio { width: 100%; height: 12px; border-radius: 4px; }
+  .skel-bio2 { width: 80%; height: 12px; border-radius: 4px; }
+  .skel-stats { display: flex; gap: 16px; }
+  .skel-stat { flex: 1; height: 32px; border-radius: 6px; }
+
+  /* List skeleton */
+  .skel-list {
+    width: 280px;
+    padding: 16px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .skel-list-item { display: flex; align-items: center; gap: 12px; }
+  .skel-list-icon { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; }
+  .skel-list-content { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .skel-list-title { width: 75%; height: 12px; border-radius: 4px; }
+  .skel-list-sub { width: 50%; height: 10px; border-radius: 4px; }
+
+  /* Pulse variation */
+  .pulse .skeleton::after { display: none; }
+  .pulse .skeleton { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+<h1>Skeleton Loader</h1>
+<div class="grid">
+  <!-- Card Skeleton with Shimmer -->
+  <div>
+    <div class="card-label">카드 스켈레톤 (시머)</div>
+    <div class="skel-card">
+      <div class="skeleton skel-image"></div>
+      <div class="skeleton skel-title"></div>
+      <div class="skeleton skel-text"></div>
+      <div class="skeleton skel-text-short"></div>
+    </div>
+  </div>
+
+  <!-- Profile Skeleton with Shimmer -->
+  <div>
+    <div class="card-label">프로필 스켈레톤 (시머)</div>
+    <div class="skel-profile">
+      <div class="skel-profile-header">
+        <div class="skeleton skel-avatar"></div>
+        <div class="skel-profile-info">
+          <div class="skeleton skel-name"></div>
+          <div class="skeleton skel-handle"></div>
+        </div>
+      </div>
+      <div class="skeleton skel-bio"></div>
+      <div class="skeleton skel-bio2"></div>
+      <div class="skel-stats">
+        <div class="skeleton skel-stat"></div>
+        <div class="skeleton skel-stat"></div>
+        <div class="skeleton skel-stat"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List Skeleton with Shimmer -->
+  <div>
+    <div class="card-label">리스트 스켈레톤 (시머)</div>
+    <div class="skel-list">
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List Skeleton with Pulse -->
+  <div class="pulse">
+    <div class="card-label">리스트 스켈레톤 (펄스)</div>
+    <div class="skel-list">
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+      <div class="skel-list-item">
+        <div class="skeleton skel-list-icon"></div>
+        <div class="skel-list-content">
+          <div class="skeleton skel-list-title"></div>
+          <div class="skeleton skel-list-sub"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

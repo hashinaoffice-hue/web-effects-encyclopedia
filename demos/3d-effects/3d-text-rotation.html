@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Text Rotation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 60px; font-size: 0.95rem; }
+  .scene {
+    perspective: 600px;
+  }
+  .text-3d {
+    display: flex;
+    gap: 20px;
+    transform-style: preserve-3d;
+    animation: rotateText 6s linear infinite;
+  }
+  .letter {
+    font-size: 10rem;
+    font-weight: 900;
+    transform-style: preserve-3d;
+    position: relative;
+    display: inline-block;
+  }
+  .letter .front {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, #c084fc, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .letter .shadow-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #2e1065;
+    z-index: 1;
+  }
+  /* Create depth layers for each letter */
+  .letter .depth {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 10rem;
+    font-weight: 900;
+  }
+  .letter .d1 { transform: translateZ(-2px); color: #6d28d9; }
+  .letter .d2 { transform: translateZ(-4px); color: #5b21b6; }
+  .letter .d3 { transform: translateZ(-6px); color: #4c1d95; }
+  .letter .d4 { transform: translateZ(-8px); color: #3b0764; }
+  .letter .d5 { transform: translateZ(-10px); color: #2e0553; }
+  .letter .d6 { transform: translateZ(-12px); color: #220440; }
+  .letter .d7 { transform: translateZ(-14px); color: #1a0333; }
+  .letter .d8 { transform: translateZ(-16px); color: #140228; }
+
+  @keyframes rotateText {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+  .floor-reflection {
+    width: 500px;
+    height: 30px;
+    margin-top: 40px;
+    background: radial-gradient(ellipse, rgba(168,85,247,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+  <h1>3D Text Rotation</h1>
+  <p class="hint">자동으로 회전합니다</p>
+  <div class="scene">
+    <div class="text-3d">
+      <div class="letter">
+        <span class="depth d8">3</span>
+        <span class="depth d7">3</span>
+        <span class="depth d6">3</span>
+        <span class="depth d5">3</span>
+        <span class="depth d4">3</span>
+        <span class="depth d3">3</span>
+        <span class="depth d2">3</span>
+        <span class="depth d1">3</span>
+        <span class="front">3</span>
+      </div>
+      <div class="letter">
+        <span class="depth d8">D</span>
+        <span class="depth d7">D</span>
+        <span class="depth d6">D</span>
+        <span class="depth d5">D</span>
+        <span class="depth d4">D</span>
+        <span class="depth d3">D</span>
+        <span class="depth d2">D</span>
+        <span class="depth d1">D</span>
+        <span class="front">D</span>
+      </div>
+    </div>
+  </div>
+  <div class="floor-reflection"></div>
+</body>
+</html>

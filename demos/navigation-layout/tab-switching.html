@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tab Switching</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+  .container { width: 600px; max-width: 90vw; }
+  h2 { color: #a5b4fc; text-align: center; margin-bottom: 30px; }
+
+  .tabs {
+    display: flex; position: relative; background: #18181b;
+    border-radius: 12px 12px 0 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .tab {
+    flex: 1; padding: 16px; text-align: center; cursor: pointer;
+    color: #6b7280; font-size: 15px; font-weight: 500;
+    transition: color 0.3s; position: relative; z-index: 1;
+    background: none; border: none;
+  }
+  .tab:hover { color: #c0c0c0; }
+  .tab.active { color: #fff; }
+
+  .tab-indicator {
+    position: absolute; bottom: 0; height: 2px; background: #6366f1;
+    transition: left 0.35s cubic-bezier(0.4,0,0.2,1), width 0.35s cubic-bezier(0.4,0,0.2,1);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .tab-content-wrapper {
+    background: #18181b; border-radius: 0 0 12px 12px; overflow: hidden;
+    position: relative; min-height: 200px;
+  }
+  .tab-panel {
+    padding: 30px; position: absolute; inset: 0;
+    opacity: 0; transform: translateX(20px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    pointer-events: none;
+  }
+  .tab-panel.active {
+    opacity: 1; transform: translateX(0);
+    position: relative; pointer-events: auto;
+  }
+  .tab-panel.exit-left { transform: translateX(-20px); }
+
+  .tab-panel h3 { color: #c4b5fd; margin-bottom: 12px; font-size: 18px; }
+  .tab-panel p { color: #9ca3af; line-height: 1.8; }
+  .tab-panel ul { color: #9ca3af; line-height: 2; padding-left: 20px; }
+
+  .instruction { text-align: center; color: #6b7280; font-size: 14px; margin-top: 30px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>탭 전환 데모</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-index="0">소개</button>
+      <button class="tab" data-index="1">기능</button>
+      <button class="tab" data-index="2">가격</button>
+      <button class="tab" data-index="3">FAQ</button>
+      <div class="tab-indicator" id="indicator"></div>
+    </div>
+    <div class="tab-content-wrapper">
+      <div class="tab-panel active" data-index="0">
+        <h3>소개</h3>
+        <p>이 프로젝트는 웹 효과 백과사전으로, 다양한 인터랙티브 UI 패턴을 데모합니다. 각 데모는 독립적인 HTML 파일로 구성되어 있어 쉽게 학습하고 활용할 수 있습니다.</p>
+      </div>
+      <div class="tab-panel" data-index="1">
+        <h3>기능</h3>
+        <ul>
+          <li>네비게이션 & 레이아웃 패턴</li>
+          <li>인터랙션 & 제스처 처리</li>
+          <li>페이지 전환 효과</li>
+          <li>다크 테마 기본 적용</li>
+        </ul>
+      </div>
+      <div class="tab-panel" data-index="2">
+        <h3>가격</h3>
+        <p>모든 데모는 무료로 제공됩니다. 오픈소스 프로젝트이므로 자유롭게 사용, 수정, 배포할 수 있습니다. 상업적 용도로도 사용 가능합니다.</p>
+      </div>
+      <div class="tab-panel" data-index="3">
+        <h3>FAQ</h3>
+        <ul>
+          <li>외부 라이브러리가 필요한가요? — 아니요, 모두 순수 HTML/CSS/JS입니다.</li>
+          <li>브라우저 지원 범위는? — 최신 브라우저 모두 지원합니다.</li>
+          <li>수정해서 사용해도 되나요? — 네, 자유롭게 사용 가능합니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="instruction">🔀 탭을 클릭하여 콘텐츠를 전환하세요</div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    const indicator = document.getElementById('indicator');
+    let currentIndex = 0;
+
+    function updateIndicator(tab) {
+      indicator.style.left = tab.offsetLeft + 'px';
+      indicator.style.width = tab.offsetWidth + 'px';
+    }
+
+    function switchTab(index) {
+      const direction = index > currentIndex ? 1 : -1;
+      tabs.forEach(t => t.classList.remove('active'));
+      tabs[index].classList.add('active');
+
+      panels[currentIndex].classList.remove('active');
+      panels[currentIndex].style.transform = `translateX(${-20 * direction}px)`;
+
+      panels[index].style.transform = `translateX(${20 * direction}px)`;
+      requestAnimationFrame(() => {
+        panels[index].classList.add('active');
+      });
+
+      updateIndicator(tabs[index]);
+      currentIndex = index;
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const index = parseInt(tab.dataset.index);
+        if (index !== currentIndex) switchTab(index);
+      });
+    });
+
+    updateIndicator(tabs[0]);
+    window.addEventListener('resize', () => updateIndicator(tabs[currentIndex]));
+  </script>
+</body>
+</html>

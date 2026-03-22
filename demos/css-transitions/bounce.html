@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounce</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { margin-bottom: 40px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .stage {
+    display: flex;
+    gap: 50px;
+    align-items: flex-end;
+    height: 300px;
+    position: relative;
+  }
+  .lane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    position: relative;
+  }
+  .ball {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+    position: absolute;
+    bottom: 0;
+  }
+  .shadow {
+    width: 50px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    animation: shadowPulse 1.2s infinite;
+    position: absolute;
+    bottom: -5px;
+  }
+  .lane:nth-child(1) .ball {
+    background: radial-gradient(circle at 35% 35%, #fb7185, #e11d48);
+    animation-delay: 0s;
+  }
+  .lane:nth-child(1) .shadow { animation-delay: 0s; }
+  .lane:nth-child(2) .ball {
+    background: radial-gradient(circle at 35% 35%, #fbbf24, #d97706);
+    animation-delay: 0.15s;
+  }
+  .lane:nth-child(2) .shadow { animation-delay: 0.15s; }
+  .lane:nth-child(3) .ball {
+    background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a);
+    animation-delay: 0.3s;
+  }
+  .lane:nth-child(3) .shadow { animation-delay: 0.3s; }
+  .lane:nth-child(4) .ball {
+    background: radial-gradient(circle at 35% 35%, #60a5fa, #2563eb);
+    animation-delay: 0.45s;
+  }
+  .lane:nth-child(4) .shadow { animation-delay: 0.45s; }
+  .lane:nth-child(5) .ball {
+    background: radial-gradient(circle at 35% 35%, #c084fc, #9333ea);
+    animation-delay: 0.6s;
+  }
+  .lane:nth-child(5) .shadow { animation-delay: 0.6s; }
+  .floor {
+    position: absolute;
+    bottom: -10px;
+    left: -30px;
+    right: -30px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 1px;
+  }
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0);
+    }
+    50% {
+      transform: translateY(-220px);
+      animation-timing-function: cubic-bezier(0.33, 1, 0.66, 1);
+    }
+  }
+  @keyframes shadowPulse {
+    0%, 100% {
+      transform: scaleX(1);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scaleX(0.4);
+      opacity: 0.15;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>BOUNCE</h1>
+  <div class="stage">
+    <div class="floor"></div>
+    <div class="lane"><div class="ball"></div><div class="shadow"></div></div>
+    <div class="lane"><div class="ball"></div><div class="shadow"></div></div>
+    <div class="lane"><div class="ball"></div><div class="shadow"></div></div>
+    <div class="lane"><div class="ball"></div><div class="shadow"></div></div>
+    <div class="lane"><div class="ball"></div><div class="shadow"></div></div>
+  </div>
+</body>
+</html>

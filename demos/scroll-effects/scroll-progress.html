@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scroll Progress Bar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; }
+  .progress-bar { position: fixed; top: 0; left: 0; height: 4px; width: 0%; background: linear-gradient(90deg, #7c3aed, #3b82f6, #10b981, #f59e0b); z-index: 200; transition: width 0.05s linear; border-radius: 0 2px 2px 0; }
+  .progress-glow { position: fixed; top: 0; left: 0; height: 12px; width: 0%; background: linear-gradient(90deg, #7c3aed44, #3b82f644, #10b98144, #f59e0b44); z-index: 199; filter: blur(6px); }
+  .instruction { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+  .percent-display { position: fixed; top: 20px; right: 20px; z-index: 100; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #7c3aed, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .content { max-width: 680px; margin: 0 auto; padding: 100px 24px 120px; }
+  .section { margin-bottom: 64px; }
+  .section h2 { font-size: 28px; margin-bottom: 20px; }
+  .section h2 .num { display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 10px; font-size: 18px; margin-right: 12px; }
+  .s1 .num { background: #7c3aed33; color: #a78bfa; }
+  .s2 .num { background: #3b82f633; color: #60a5fa; }
+  .s3 .num { background: #10b98133; color: #34d399; }
+  .s4 .num { background: #f59e0b33; color: #fbbf24; }
+  .s5 .num { background: #ef444433; color: #f87171; }
+  .s6 .num { background: #ec489933; color: #f472b6; }
+  .s7 .num { background: #06b6d433; color: #22d3ee; }
+  .s8 .num { background: #84cc1633; color: #a3e635; }
+  .section p { font-size: 15px; line-height: 1.8; opacity: 0.7; margin-bottom: 14px; }
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); margin: 48px 0; }
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="progress-glow" id="progressGlow"></div>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+<div class="percent-display" id="percentDisplay">0%</div>
+
+<div class="content">
+  <div class="section s1">
+    <h2><span class="num">1</span>소개</h2>
+    <p>스크롤 진행률 표시줄은 사용자에게 현재 페이지의 읽기 진행 상태를 시각적으로 알려줍니다.</p>
+    <p>페이지 상단에 고정된 얇은 바가 스크롤에 따라 왼쪽에서 오른쪽으로 채워집니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s2">
+    <h2><span class="num">2</span>구현 원리</h2>
+    <p>JavaScript의 scroll 이벤트를 사용하여 현재 스크롤 위치를 전체 스크롤 가능 높이로 나누어 백분율을 계산합니다.</p>
+    <p>계산된 값으로 진행률 바의 width를 업데이트합니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s3">
+    <h2><span class="num">3</span>그라데이션 효과</h2>
+    <p>단순한 단색 대신 여러 색상의 그라데이션을 적용하여 시각적 흥미를 더했습니다.</p>
+    <p>보라색에서 파란색, 초록색, 주황색으로 변하는 무지개 같은 효과입니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s4">
+    <h2><span class="num">4</span>글로우 효과</h2>
+    <p>진행률 바 아래에 blur 필터가 적용된 글로우 레이어를 추가했습니다.</p>
+    <p>네온 사인처럼 빛나는 효과로 시각적 깊이감을 줍니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s5">
+    <h2><span class="num">5</span>퍼센트 표시</h2>
+    <p>오른쪽 상단에 현재 스크롤 퍼센트를 숫자로 표시합니다.</p>
+    <p>tabular-nums 폰트 설정으로 숫자가 바뀔 때 너비가 흔들리지 않습니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s6">
+    <h2><span class="num">6</span>사용 사례</h2>
+    <p>블로그 포스트나 긴 기사에서 자주 사용됩니다. 독자에게 남은 분량을 직관적으로 알려줍니다.</p>
+    <p>문서 사이트나 튜토리얼에서도 유용합니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s7">
+    <h2><span class="num">7</span>성능 최적화</h2>
+    <p>passive: true 옵션으로 스크롤 이벤트 리스너의 성능을 최적화합니다.</p>
+    <p>requestAnimationFrame을 사용하면 더 부드러운 업데이트가 가능합니다.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="section s8">
+    <h2><span class="num">8</span>마무리</h2>
+    <p>간단하지만 사용자 경험을 크게 향상시키는 UI 패턴입니다.</p>
+    <p>100%에 도달하면 전체 페이지를 읽었다는 성취감을 줍니다!</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  var bar = document.getElementById('progressBar');
+  var glow = document.getElementById('progressGlow');
+  var display = document.getElementById('percentDisplay');
+
+  function updateProgress() {
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var percent = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+    var rounded = Math.round(percent);
+    bar.style.width = percent + '%';
+    glow.style.width = percent + '%';
+    display.textContent = rounded + '%';
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+</body>
+</html>

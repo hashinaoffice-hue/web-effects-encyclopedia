@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #0f0f11 0%, #1a1a2e 100%);
+  }
+  canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="title">Wave Background</div>
+<script>
+(function() {
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var waves = [
+    { amplitude: 50, wavelength: 0.008, speed: 0.02, yOffset: 0.72, color: 'rgba(59, 130, 246, 0.15)', lineColor: 'rgba(59, 130, 246, 0.4)' },
+    { amplitude: 40, wavelength: 0.012, speed: 0.015, yOffset: 0.78, color: 'rgba(139, 92, 246, 0.12)', lineColor: 'rgba(139, 92, 246, 0.35)' },
+    { amplitude: 35, wavelength: 0.006, speed: 0.025, yOffset: 0.84, color: 'rgba(20, 184, 166, 0.1)', lineColor: 'rgba(20, 184, 166, 0.3)' },
+    { amplitude: 30, wavelength: 0.01, speed: 0.018, yOffset: 0.9, color: 'rgba(99, 102, 241, 0.08)', lineColor: 'rgba(99, 102, 241, 0.25)' }
+  ];
+
+  var time = 0;
+
+  function drawWave(wave) {
+    var baseY = H * wave.yOffset;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+
+    for (var x = 0; x <= W; x += 2) {
+      var y = baseY +
+        Math.sin(x * wave.wavelength + time * wave.speed * 60) * wave.amplitude +
+        Math.sin(x * wave.wavelength * 0.5 + time * wave.speed * 30) * wave.amplitude * 0.5;
+      if (x === 0) {
+        ctx.moveTo(x, y);
+      }
+      ctx.lineTo(x, y);
+    }
+
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fillStyle = wave.color;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (var x = 0; x <= W; x += 2) {
+      var y = baseY +
+        Math.sin(x * wave.wavelength + time * wave.speed * 60) * wave.amplitude +
+        Math.sin(x * wave.wavelength * 0.5 + time * wave.speed * 30) * wave.amplitude * 0.5;
+      if (x === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.strokeStyle = wave.lineColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#0f0f11');
+    grad.addColorStop(1, '#1a1a2e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    for (var i = 0; i < waves.length; i++) {
+      drawWave(waves[i]);
+    }
+
+    time += 0.016;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
+</body>
+</html>

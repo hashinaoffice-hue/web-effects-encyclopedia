@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+    cursor: none;
+  }
+  .content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+  .colorful-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 16px;
+  }
+  .colorful-grid .cell {
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .cell:nth-child(1)  { background: linear-gradient(135deg, #6366f1, #818cf8); }
+  .cell:nth-child(2)  { background: linear-gradient(135deg, #ec4899, #f472b6); }
+  .cell:nth-child(3)  { background: linear-gradient(135deg, #14b8a6, #2dd4bf); }
+  .cell:nth-child(4)  { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+  .cell:nth-child(5)  { background: linear-gradient(135deg, #ef4444, #f87171); }
+  .cell:nth-child(6)  { background: linear-gradient(135deg, #22c55e, #4ade80); }
+  .cell:nth-child(7)  { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+  .cell:nth-child(8)  { background: linear-gradient(135deg, #06b6d4, #22d3ee); }
+  .cell:nth-child(9)  { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+  .cell:nth-child(10) { background: linear-gradient(135deg, #84cc16, #a3e635); }
+  .cell:nth-child(11) { background: linear-gradient(135deg, #d946ef, #e879f9); }
+  .cell:nth-child(12) { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+  .cell:nth-child(13) { background: linear-gradient(135deg, #fb923c, #fdba74); }
+  .cell:nth-child(14) { background: linear-gradient(135deg, #a855f7, #c084fc); }
+  .cell:nth-child(15) { background: linear-gradient(135deg, #2dd4bf, #99f6e4); }
+
+  .title-text {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub-text {
+    font-size: 1.1rem;
+    color: #e2e8f0;
+    margin-bottom: 30px;
+  }
+  .bottom-text {
+    margin-top: 30px;
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 150px at var(--mx, 50%) var(--my, 50%),
+      transparent 0%,
+      rgba(15, 15, 17, 0.92) 100%
+    );
+  }
+  .hint-overlay {
+    position: fixed;
+    top: 30px;
+    width: 100%;
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hint-overlay h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #fbbf24, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .hint-overlay p {
+    color: #888;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+  <div class="content">
+    <div class="title-text">Hidden Content</div>
+    <div class="sub-text">Discover the colors beneath the darkness</div>
+    <div class="colorful-grid">
+      <div class="cell">A</div>
+      <div class="cell">B</div>
+      <div class="cell">C</div>
+      <div class="cell">D</div>
+      <div class="cell">E</div>
+      <div class="cell">F</div>
+      <div class="cell">G</div>
+      <div class="cell">H</div>
+      <div class="cell">I</div>
+      <div class="cell">J</div>
+      <div class="cell">K</div>
+      <div class="cell">L</div>
+      <div class="cell">M</div>
+      <div class="cell">N</div>
+      <div class="cell">O</div>
+    </div>
+    <div class="bottom-text">Move your cursor to reveal more</div>
+  </div>
+  <div class="overlay" id="overlay"></div>
+  <div class="hint-overlay">
+    <h1>Spotlight Effect</h1>
+    <p>마우스를 움직여보세요</p>
+  </div>
+<script>
+(function() {
+  var overlay = document.getElementById('overlay');
+  document.addEventListener('mousemove', function(e) {
+    overlay.style.setProperty('--mx', e.clientX + 'px');
+    overlay.style.setProperty('--my', e.clientY + 'px');
+  });
+})();
+</script>
+</body>
+</html>

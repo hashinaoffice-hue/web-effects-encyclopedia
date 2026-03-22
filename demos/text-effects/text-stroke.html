@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Stroke Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Arial Black', Arial, sans-serif;
+  }
+  .container { text-align: center; }
+  .stroke-text {
+    font-size: clamp(4rem, 14vw, 12rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 3px #e0e0e0;
+    background: linear-gradient(
+      90deg,
+      #00e5ff, #a855f7, #ec4899, #ff8c00,
+      #00e5ff, #a855f7, #ec4899, #ff8c00
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 3px transparent;
+    animation: stroke-gradient 4s linear infinite;
+    cursor: pointer;
+    transition: -webkit-text-fill-color 0.5s ease;
+    position: relative;
+  }
+  .stroke-text::before {
+    content: 'STROKE';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 3px;
+    background: linear-gradient(
+      90deg,
+      #00e5ff, #a855f7, #ec4899, #ff8c00,
+      #00e5ff, #a855f7, #ec4899, #ff8c00
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke-color: transparent;
+    animation: stroke-gradient 4s linear infinite;
+  }
+  .stroke-text:hover {
+    -webkit-text-fill-color: rgba(168, 85, 247, 0.15);
+  }
+  @keyframes stroke-gradient {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .subtitle {
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px #444;
+    margin-top: 1.5rem;
+    animation: subtitle-pulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes subtitle-pulse {
+    0%   { -webkit-text-stroke-color: #333; }
+    100% { -webkit-text-stroke-color: #666; }
+  }
+  .label {
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin-top: 2.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    -webkit-text-fill-color: #555;
+    -webkit-text-stroke: 0;
+  }
+  .hint {
+    color: #383838;
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    margin-top: 0.8rem;
+    -webkit-text-fill-color: #383838;
+    -webkit-text-stroke: 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="stroke-text">STROKE</div>
+  <div class="subtitle">아웃라인 텍스트</div>
+  <div class="label">Text Stroke Effect</div>
+  <div class="hint">Hover over the text</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamburger Menu</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 60px;
+    background: rgba(15,15,17,0.95); backdrop-filter: blur(10px);
+    display: flex; align-items: center; padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 100;
+  }
+  .top-bar h1 { font-size: 18px; margin-left: 16px; font-weight: 600; }
+
+  .hamburger {
+    width: 30px; height: 24px; cursor: pointer; position: relative; z-index: 200;
+    background: none; border: none;
+  }
+  .hamburger span {
+    display: block; width: 100%; height: 2px; background: #e0e0e0;
+    position: absolute; left: 0; transition: all 0.35s cubic-bezier(0.77,0.2,0.05,1);
+    border-radius: 2px;
+  }
+  .hamburger span:nth-child(1) { top: 0; }
+  .hamburger span:nth-child(2) { top: 11px; }
+  .hamburger span:nth-child(3) { top: 22px; }
+
+  .hamburger.active span:nth-child(1) { top: 11px; transform: rotate(45deg); }
+  .hamburger.active span:nth-child(2) { opacity: 0; transform: translateX(-10px); }
+  .hamburger.active span:nth-child(3) { top: 11px; transform: rotate(-45deg); }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    opacity: 0; visibility: hidden; transition: all 0.35s ease; z-index: 50;
+  }
+  .overlay.active { opacity: 1; visibility: visible; }
+
+  .menu-panel {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 300px;
+    background: #18181b; transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.77,0.2,0.05,1);
+    z-index: 80; padding: 80px 0 20px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .menu-panel.active { transform: translateX(0); }
+
+  .menu-panel nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 28px; color: #c0c0c0; text-decoration: none;
+    font-size: 16px; transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+  .menu-panel nav a:hover {
+    background: rgba(255,255,255,0.04); color: #fff;
+    border-left-color: #6366f1;
+  }
+  .menu-panel nav a .icon { font-size: 20px; width: 28px; text-align: center; }
+
+  .content {
+    margin-top: 60px; padding: 60px 40px; max-width: 700px; margin-left: auto; margin-right: auto;
+  }
+  .content h2 { color: #a5b4fc; margin-bottom: 16px; }
+  .content p { line-height: 1.8; color: #9ca3af; margin-bottom: 14px; }
+  .instruction { text-align: center; padding: 20px; color: #6b7280; font-size: 14px; margin-top: 40px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <button class="hamburger" id="hamburger" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+    <h1>Hamburger Menu</h1>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="menu-panel" id="menuPanel">
+    <nav>
+      <a href="#"><span class="icon">🏠</span> 홈</a>
+      <a href="#"><span class="icon">📦</span> 제품</a>
+      <a href="#"><span class="icon">💡</span> 서비스</a>
+      <a href="#"><span class="icon">📰</span> 블로그</a>
+      <a href="#"><span class="icon">📞</span> 연락처</a>
+      <a href="#"><span class="icon">❓</span> 도움말</a>
+      <a href="#"><span class="icon">⚙️</span> 설정</a>
+    </nav>
+  </div>
+
+  <div class="content">
+    <h2>햄버거 메뉴 데모</h2>
+    <p>왼쪽 상단의 햄버거 아이콘을 클릭하면 사이드 메뉴가 부드럽게 슬라이드됩니다. 아이콘은 X 모양으로 변환되며, 오버레이 또는 X 버튼을 클릭하여 닫을 수 있습니다.</p>
+    <p>이 패턴은 모바일 앱과 반응형 웹사이트에서 가장 많이 사용되는 네비게이션 패턴 중 하나입니다.</p>
+    <div class="instruction">☰ 왼쪽 상단의 햄버거 아이콘을 클릭하세요</div>
+  </div>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const overlay = document.getElementById('overlay');
+    const menuPanel = document.getElementById('menuPanel');
+
+    function toggleMenu() {
+      hamburger.classList.toggle('active');
+      overlay.classList.toggle('active');
+      menuPanel.classList.toggle('active');
+    }
+
+    hamburger.addEventListener('click', toggleMenu);
+    overlay.addEventListener('click', toggleMenu);
+  </script>
+</body>
+</html>

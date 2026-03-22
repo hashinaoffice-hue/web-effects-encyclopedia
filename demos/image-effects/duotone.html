@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duotone</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+  .info {
+    opacity: 0.4; font-size: 0.85rem; margin-bottom: 40px;
+  }
+  .cards {
+    display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    width: 280px; height: 360px; border-radius: 16px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .card:hover { transform: translateY(-8px); }
+  .card-base {
+    position: absolute; inset: 0;
+    filter: grayscale(100%) contrast(1.3) brightness(1.1);
+  }
+  .card-overlay {
+    position: absolute; inset: 0;
+    mix-blend-mode: color;
+  }
+  .card-gradient {
+    position: absolute; inset: 0;
+    mix-blend-mode: multiply;
+    opacity: 0.7;
+  }
+  .card:nth-child(1) .card-overlay {
+    background: linear-gradient(180deg, #8b5cf6, #06b6d4);
+  }
+  .card:nth-child(1) .card-gradient {
+    background: linear-gradient(180deg, rgba(139,92,246,0.5), rgba(6,182,212,0.5));
+  }
+  .card:nth-child(2) .card-overlay {
+    background: linear-gradient(180deg, #f97316, #3b82f6);
+  }
+  .card:nth-child(2) .card-gradient {
+    background: linear-gradient(180deg, rgba(249,115,22,0.5), rgba(59,130,246,0.5));
+  }
+  .card:nth-child(3) .card-overlay {
+    background: linear-gradient(180deg, #ec4899, #10b981);
+  }
+  .card:nth-child(3) .card-gradient {
+    background: linear-gradient(180deg, rgba(236,72,153,0.5), rgba(16,185,129,0.5));
+  }
+  .card-label {
+    position: absolute; bottom: 16px; left: 16px; right: 16px;
+    text-align: center; z-index: 5;
+  }
+  .card-label span {
+    display: inline-block; padding: 6px 16px;
+    background: rgba(0,0,0,0.5); border-radius: 8px;
+    font-size: 0.8rem; backdrop-filter: blur(4px);
+  }
+</style>
+</head>
+<body>
+<div class="info">듀오톤 컬러 필터가 적용된 카드들</div>
+<div class="cards" id="cards"></div>
+<script>
+const configs = [
+  {
+    label: '퍼플 / 틸',
+    /* Cityscape scene */
+    bg: `
+      linear-gradient(180deg, #666 0%, #888 20%, #aaa 35%, #999 45%, #777 55%, #555 70%, #333 85%, #222 100%),
+      linear-gradient(0deg, #222 0%, #222 25%, transparent 25.5%),
+      linear-gradient(0deg, transparent 25%, #444 25.5%, #444 45%, transparent 45.5%),
+      linear-gradient(0deg, transparent 30%, #555 30.5%, #555 55%, transparent 55.5%),
+      linear-gradient(0deg, transparent 20%, #333 20.5%, #333 40%, transparent 40.5%),
+      linear-gradient(0deg, transparent 35%, #4a4a4a 35.5%, #4a4a4a 60%, transparent 60.5%),
+      radial-gradient(circle 2px at 30% 30%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 45% 35%, #eee 0%, transparent 100%),
+      radial-gradient(circle 2px at 55% 28%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 65% 32%, #eee 0%, transparent 100%),
+      radial-gradient(circle 1px at 75% 38%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 35% 42%, #eee 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 50% 40%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 20% 15%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 60% 12%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 80% 18%, #fff 0%, transparent 100%),
+      radial-gradient(circle 40px at 50% 20%, rgba(150,150,150,0.2) 0%, transparent 60%)
+    `
+  },
+  {
+    label: '오렌지 / 블루',
+    /* Mountain lake scene */
+    bg: `
+      linear-gradient(180deg, #999 0%, #aaa 15%, #bbb 30%, #ccc 42%, #ddd 48%, #888 50%, #777 55%, #666 62%, #777 65%, #888 70%, #999 80%, #aaa 90%, #bbb 100%),
+      radial-gradient(ellipse 50% 30% at 45% 38%, #888 0%, #777 30%, #666 50%, transparent 70%),
+      radial-gradient(ellipse 40% 25% at 55% 36%, #999 0%, #888 30%, #777 50%, transparent 65%),
+      radial-gradient(ellipse 20% 15% at 50% 33%, #ccc 0%, #bbb 30%, transparent 70%),
+      radial-gradient(ellipse 50% 8% at 45% 80%, rgba(120,120,120,0.3) 0%, transparent 70%),
+      radial-gradient(ellipse 12% 20% at 15% 50%, #555 0%, #444 40%, transparent 70%),
+      radial-gradient(ellipse 10% 18% at 85% 48%, #555 0%, #444 40%, transparent 70%),
+      radial-gradient(ellipse 8% 15% at 40% 52%, #666 0%, #555 40%, transparent 70%),
+      radial-gradient(circle 50px at 70% 20%, #ddd 0%, #ccc 30%, transparent 50%),
+      radial-gradient(ellipse 100% 3% at 50% 65%, rgba(200,200,200,0.15) 0%, transparent 100%)
+    `
+  },
+  {
+    label: '핑크 / 그린',
+    /* Forest path scene */
+    bg: `
+      linear-gradient(180deg, #888 0%, #999 10%, #aaa 20%, #777 35%, #666 50%, #555 65%, #444 80%, #333 100%),
+      radial-gradient(ellipse 30% 55% at 10% 45%, #555 0%, #444 40%, transparent 70%),
+      radial-gradient(ellipse 25% 50% at 30% 40%, #666 0%, #555 40%, transparent 70%),
+      radial-gradient(ellipse 35% 60% at 55% 42%, #555 0%, #444 40%, transparent 70%),
+      radial-gradient(ellipse 28% 55% at 75% 48%, #666 0%, #555 40%, transparent 70%),
+      radial-gradient(ellipse 22% 45% at 90% 44%, #555 0%, #444 40%, transparent 70%),
+      linear-gradient(0deg, #5a5040 0%, #5a5040 12%, transparent 12.5%),
+      radial-gradient(ellipse 15% 50% at 50% 100%, #6a6050 0%, #5a5040 40%, transparent 70%),
+      radial-gradient(circle 4px at 20% 28%, #aaa 0%, transparent 100%),
+      radial-gradient(circle 3px at 50% 22%, #bbb 0%, transparent 100%),
+      radial-gradient(circle 5px at 75% 30%, #aaa 0%, transparent 100%),
+      radial-gradient(circle 3px at 35% 35%, #ccc 0%, transparent 100%),
+      radial-gradient(circle 2px at 65% 25%, #bbb 0%, transparent 100%),
+      radial-gradient(circle 20px at 45% 15%, rgba(200,200,200,0.08) 0%, transparent 100%)
+    `
+  }
+];
+
+const container = document.getElementById('cards');
+
+configs.forEach((cfg, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const base = document.createElement('div');
+  base.className = 'card-base';
+  base.style.background = cfg.bg;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'card-overlay';
+  const gradient = document.createElement('div');
+  gradient.className = 'card-gradient';
+
+  const label = document.createElement('div');
+  label.className = 'card-label';
+  label.innerHTML = `<span>${cfg.label}</span>`;
+
+  card.append(base, overlay, gradient, label);
+  container.appendChild(card);
+});
+</script>
+</body>
+</html>

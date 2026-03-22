@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Expand Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 40px;
+    color: rgba(255,255,255,0.9);
+  }
+  .grid {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    width: 260px;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    background: #1a1a2e;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+  .card-img {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, #1a1a2e);
+  }
+  .card:nth-child(1) .card-img { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .card:nth-child(2) .card-img { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .card:nth-child(3) .card-img { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .card-img .card-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 48px;
+    z-index: 1;
+    opacity: 0.8;
+  }
+  .card-body { padding: 20px; }
+  .card-body h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card-body p { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+  .card-tag {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .card:nth-child(1) .card-tag { background: rgba(102,126,234,0.2); color: #667eea; }
+  .card:nth-child(2) .card-tag { background: rgba(245,87,108,0.2); color: #f5576c; }
+  .card:nth-child(3) .card-tag { background: rgba(79,172,254,0.2); color: #4facfe; }
+
+  /* Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .overlay.active { display: flex; opacity: 1; }
+
+  .expanded-card {
+    width: 90vw;
+    max-width: 600px;
+    max-height: 85vh;
+    border-radius: 20px;
+    background: #1a1a2e;
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    transform: scale(0.8);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    position: relative;
+  }
+  .overlay.active .expanded-card {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .expanded-card .exp-img {
+    height: 220px;
+    position: relative;
+  }
+  .expanded-card .exp-img::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, #1a1a2e);
+  }
+  .expanded-card .exp-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 64px;
+    opacity: 0.7;
+  }
+  .expanded-card .exp-body {
+    padding: 28px 32px 32px;
+  }
+  .expanded-card .exp-body h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .expanded-card .exp-body p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.2s;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+<h1>Card Expand</h1>
+<div class="grid">
+  <div class="card" onclick="expandCard(0)">
+    <div class="card-img"><span class="card-icon">&#9670;</span></div>
+    <div class="card-body">
+      <h3>Quantum Design</h3>
+      <p>Next-generation design systems with adaptive layouts.</p>
+      <span class="card-tag">Design</span>
+    </div>
+  </div>
+  <div class="card" onclick="expandCard(1)">
+    <div class="card-img"><span class="card-icon">&#9733;</span></div>
+    <div class="card-body">
+      <h3>Neural Canvas</h3>
+      <p>AI-powered creative tools for visual expression.</p>
+      <span class="card-tag">Creative</span>
+    </div>
+  </div>
+  <div class="card" onclick="expandCard(2)">
+    <div class="card-img"><span class="card-icon">&#9830;</span></div>
+    <div class="card-body">
+      <h3>Flow Engine</h3>
+      <p>Real-time collaboration platform for modern teams.</p>
+      <span class="card-tag">Platform</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeCard(event)">
+  <div class="expanded-card" id="expandedCard">
+    <button class="close-btn" onclick="closeCard(event, true)">&times;</button>
+    <div class="exp-img" id="expImg"><span class="exp-icon" id="expIcon"></span></div>
+    <div class="exp-body">
+      <h2 id="expTitle"></h2>
+      <p id="expDesc"></p>
+      <p id="expExtra"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = [
+  {
+    icon: '\u25C6', title: 'Quantum Design',
+    gradient: 'linear-gradient(135deg, #667eea, #764ba2)',
+    desc: 'Next-generation design systems with adaptive layouts that respond to user behavior and context.',
+    extra: 'Features include dynamic spacing, contextual typography, and color schemes that adapt to ambient lighting conditions.'
+  },
+  {
+    icon: '\u2605', title: 'Neural Canvas',
+    gradient: 'linear-gradient(135deg, #f093fb, #f5576c)',
+    desc: 'AI-powered creative tools that transform imagination into visual reality with unprecedented fidelity.',
+    extra: 'Harness generative models for illustration, pattern design, and artistic exploration across multiple media formats.'
+  },
+  {
+    icon: '\u25C6', title: 'Flow Engine',
+    gradient: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+    desc: 'Real-time collaboration platform enabling teams to build, iterate, and ship products faster.',
+    extra: 'Includes live cursors, branching workflows, version history, and integrations with all major development tools.'
+  }
+];
+
+function expandCard(i) {
+  const d = data[i];
+  document.getElementById('expImg').style.background = d.gradient;
+  document.getElementById('expIcon').textContent = d.icon;
+  document.getElementById('expTitle').textContent = d.title;
+  document.getElementById('expDesc').textContent = d.desc;
+  document.getElementById('expExtra').textContent = d.extra;
+  const overlay = document.getElementById('overlay');
+  overlay.style.display = 'flex';
+  requestAnimationFrame(() => overlay.classList.add('active'));
+}
+
+function closeCard(e, force) {
+  if (force || e.target === document.getElementById('overlay')) {
+    const overlay = document.getElementById('overlay');
+    overlay.classList.remove('active');
+    setTimeout(() => { overlay.style.display = 'none'; }, 300);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCard({target: document.getElementById('overlay')}, true);
+});
+</script>
+</body>
+</html>

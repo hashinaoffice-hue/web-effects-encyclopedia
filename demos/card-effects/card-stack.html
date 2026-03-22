@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Stack / Swipe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+    user-select: none;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: rgba(255,255,255,0.9);
+  }
+  .hint {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 32px;
+  }
+  .stack-container {
+    position: relative;
+    width: 320px;
+    height: 420px;
+  }
+  .swipe-card {
+    position: absolute;
+    width: 300px;
+    height: 400px;
+    border-radius: 20px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid rgba(255,255,255,0.1);
+    left: 10px;
+    top: 10px;
+  }
+  .swipe-card:active { cursor: grabbing; }
+  .swipe-card .card-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    z-index: 0;
+  }
+  .swipe-card .card-content {
+    position: relative;
+    z-index: 1;
+  }
+  .swipe-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .swipe-card p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .swipe-card .card-num {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-size: 48px;
+    font-weight: 800;
+    opacity: 0.15;
+    z-index: 1;
+  }
+  .swipe-card .badge {
+    position: absolute;
+    top: 20px;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 3px solid;
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .swipe-card .badge.like {
+    left: 20px;
+    color: #34d399;
+    border-color: #34d399;
+    transform: rotate(-15deg);
+  }
+  .swipe-card .badge.nope {
+    right: 20px;
+    color: #f87171;
+    border-color: #f87171;
+    transform: rotate(15deg);
+  }
+  .counter {
+    margin-top: 24px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.35);
+  }
+  .actions {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .action-btn {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .action-btn:hover { transform: scale(1.15); }
+  .action-btn.no:hover { border-color: #f87171; color: #f87171; background: rgba(248,113,113,0.1); }
+  .action-btn.yes:hover { border-color: #34d399; color: #34d399; background: rgba(52,211,153,0.1); }
+  .empty-msg {
+    font-size: 16px;
+    color: rgba(255,255,255,0.4);
+    display: none;
+    text-align: center;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<h1>Card Stack</h1>
+<p class="hint">Drag cards left or right to swipe</p>
+<div class="stack-container" id="stack"></div>
+<div class="counter" id="counter"></div>
+<div class="actions" id="actions">
+  <button class="action-btn no" onclick="swipeTop(-1)">&times;</button>
+  <button class="action-btn yes" onclick="swipeTop(1)">&#10003;</button>
+</div>
+<div class="empty-msg" id="emptyMsg">All cards swiped!<br>Refreshing in 3s...</div>
+
+<script>
+const cards = [
+  { title: 'Aurora Borealis', desc: 'Nature\'s most spectacular light display across polar skies.', gradient: 'linear-gradient(135deg, #0f766e, #2dd4bf, #a78bfa)', num: '01' },
+  { title: 'Cosmic Nebula', desc: 'Stellar nurseries where new stars are born from cosmic dust.', gradient: 'linear-gradient(135deg, #6d28d9, #a78bfa, #f0abfc)', num: '02' },
+  { title: 'Ocean Deep', desc: 'Mysteries of the abyssal zone, miles beneath the surface.', gradient: 'linear-gradient(135deg, #1e40af, #3b82f6, #67e8f9)', num: '03' },
+  { title: 'Solar Flare', desc: 'Explosive eruptions of energy from the sun\'s surface.', gradient: 'linear-gradient(135deg, #c2410c, #f97316, #fbbf24)', num: '04' },
+  { title: 'Crystal Cave', desc: 'Subterranean chambers filled with towering mineral formations.', gradient: 'linear-gradient(135deg, #be185d, #ec4899, #f9a8d4)', num: '05' }
+];
+
+let currentIndex = 0;
+let startX = 0, startY = 0, currentX = 0, isDragging = false, activeCard = null;
+
+function renderStack() {
+  const stack = document.getElementById('stack');
+  stack.innerHTML = '';
+  const remaining = cards.length - currentIndex;
+  document.getElementById('counter').textContent = remaining + ' cards remaining';
+
+  if (remaining === 0) {
+    document.getElementById('actions').style.display = 'none';
+    document.getElementById('counter').style.display = 'none';
+    const msg = document.getElementById('emptyMsg');
+    msg.style.display = 'block';
+    setTimeout(() => { currentIndex = 0; msg.style.display = 'none'; document.getElementById('actions').style.display = 'flex'; document.getElementById('counter').style.display = 'block'; renderStack(); }, 3000);
+    return;
+  }
+
+  const visibleCount = Math.min(remaining, 3);
+  for (let i = visibleCount - 1; i >= 0; i--) {
+    const idx = currentIndex + i;
+    const c = cards[idx];
+    const el = document.createElement('div');
+    el.className = 'swipe-card';
+    el.style.zIndex = 10 - i;
+    el.style.transform = 'scale(' + (1 - i * 0.05) + ') translateY(' + (i * 12) + 'px)';
+    el.style.opacity = i === 0 ? 1 : (1 - i * 0.15);
+    el.innerHTML = '<div class="card-bg" style="background:' + c.gradient + '"></div>' +
+      '<span class="card-num">' + c.num + '</span>' +
+      '<span class="badge like">LIKE</span>' +
+      '<span class="badge nope">NOPE</span>' +
+      '<div class="card-content"><h2>' + c.title + '</h2><p>' + c.desc + '</p></div>';
+    if (i === 0) {
+      el.addEventListener('pointerdown', onPointerDown);
+    }
+    stack.appendChild(el);
+  }
+}
+
+function onPointerDown(e) {
+  isDragging = true;
+  activeCard = e.currentTarget;
+  startX = e.clientX;
+  startY = e.clientY;
+  currentX = 0;
+  activeCard.style.transition = 'none';
+  activeCard.setPointerCapture(e.pointerId);
+  activeCard.addEventListener('pointermove', onPointerMove);
+  activeCard.addEventListener('pointerup', onPointerUp);
+}
+
+function onPointerMove(e) {
+  if (!isDragging || !activeCard) return;
+  currentX = e.clientX - startX;
+  const rotate = currentX * 0.08;
+  activeCard.style.transform = 'translateX(' + currentX + 'px) rotate(' + rotate + 'deg)';
+  const like = activeCard.querySelector('.badge.like');
+  const nope = activeCard.querySelector('.badge.nope');
+  const progress = Math.min(Math.abs(currentX) / 100, 1);
+  if (currentX > 0) {
+    like.style.opacity = progress;
+    nope.style.opacity = 0;
+  } else {
+    nope.style.opacity = progress;
+    like.style.opacity = 0;
+  }
+}
+
+function onPointerUp(e) {
+  if (!isDragging || !activeCard) return;
+  isDragging = false;
+  activeCard.removeEventListener('pointermove', onPointerMove);
+  activeCard.removeEventListener('pointerup', onPointerUp);
+  const threshold = 100;
+  if (Math.abs(currentX) > threshold) {
+    const dir = currentX > 0 ? 1 : -1;
+    flyOff(dir);
+  } else {
+    activeCard.style.transition = 'transform 0.3s ease';
+    activeCard.style.transform = 'scale(1) translateY(0)';
+    activeCard.querySelector('.badge.like').style.opacity = 0;
+    activeCard.querySelector('.badge.nope').style.opacity = 0;
+  }
+}
+
+function flyOff(dir) {
+  if (!activeCard) return;
+  activeCard.style.transition = 'transform 0.5s ease, opacity 0.5s ease';
+  activeCard.style.transform = 'translateX(' + (dir * 600) + 'px) rotate(' + (dir * 30) + 'deg)';
+  activeCard.style.opacity = '0';
+  setTimeout(() => { currentIndex++; renderStack(); }, 400);
+  activeCard = null;
+}
+
+function swipeTop(dir) {
+  const stack = document.getElementById('stack');
+  const topCard = stack.querySelector('.swipe-card:last-child');
+  if (!topCard) return;
+  activeCard = topCard;
+  const badge = dir > 0 ? topCard.querySelector('.badge.like') : topCard.querySelector('.badge.nope');
+  badge.style.opacity = 1;
+  activeCard.style.transition = 'transform 0.5s ease, opacity 0.5s ease';
+  activeCard.style.transform = 'translateX(' + (dir * 600) + 'px) rotate(' + (dir * 30) + 'deg)';
+  activeCard.style.opacity = '0';
+  setTimeout(() => { currentIndex++; renderStack(); }, 400);
+  activeCard = null;
+}
+
+renderStack();
+</script>
+</body>
+</html>

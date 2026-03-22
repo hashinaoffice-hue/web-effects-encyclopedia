@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accordion</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+
+  .container { width: 600px; max-width: 100%; }
+  h2 { color: #a5b4fc; text-align: center; margin-bottom: 8px; }
+  .subtitle { color: #6b7280; text-align: center; margin-bottom: 30px; font-size: 14px; }
+
+  .accordion-item {
+    background: #18181b; border-radius: 10px; margin-bottom: 8px;
+    border: 1px solid rgba(255,255,255,0.06); overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .accordion-item.active { border-color: rgba(99,102,241,0.3); }
+
+  .accordion-header {
+    padding: 18px 22px; cursor: pointer; display: flex;
+    align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 500; color: #d1d5db;
+    transition: color 0.2s; background: none; border: none; width: 100%;
+    text-align: left;
+  }
+  .accordion-header:hover { color: #fff; }
+  .accordion-item.active .accordion-header { color: #a5b4fc; }
+
+  .chevron {
+    font-size: 12px; transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    color: #6b7280;
+  }
+  .accordion-item.active .chevron { transform: rotate(180deg); color: #6366f1; }
+
+  .accordion-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s ease;
+  }
+  .accordion-body-inner {
+    padding: 0 22px 18px; color: #9ca3af; line-height: 1.8; font-size: 14px;
+  }
+
+  .instruction { text-align: center; color: #6b7280; font-size: 14px; margin-top: 30px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>아코디언 FAQ</h2>
+    <p class="subtitle">질문을 클릭하여 답변을 확인하세요</p>
+
+    <div class="accordion-item" data-accordion>
+      <button class="accordion-header">이 프로젝트는 무엇인가요? <span class="chevron">▼</span></button>
+      <div class="accordion-body"><div class="accordion-body-inner">웹 효과 백과사전은 다양한 UI 인터랙션 패턴을 순수 HTML, CSS, JavaScript로 구현한 데모 모음입니다. 외부 라이브러리 없이 각 효과의 원리를 학습할 수 있습니다.</div></div>
+    </div>
+    <div class="accordion-item" data-accordion>
+      <button class="accordion-header">외부 라이브러리가 필요한가요? <span class="chevron">▼</span></button>
+      <div class="accordion-body"><div class="accordion-body-inner">아니요, 모든 데모는 완전히 독립적입니다. 각 HTML 파일에 필요한 CSS와 JavaScript가 모두 포함되어 있어 별도의 설치나 빌드 과정이 필요하지 않습니다.</div></div>
+    </div>
+    <div class="accordion-item" data-accordion>
+      <button class="accordion-header">어떤 브라우저에서 작동하나요? <span class="chevron">▼</span></button>
+      <div class="accordion-body"><div class="accordion-body-inner">Chrome, Firefox, Safari, Edge 등 최신 브라우저에서 모두 잘 작동합니다. CSS 트랜지션과 모던 JavaScript를 사용하므로 최신 버전의 브라우저를 권장합니다.</div></div>
+    </div>
+    <div class="accordion-item" data-accordion>
+      <button class="accordion-header">상업적으로 사용할 수 있나요? <span class="chevron">▼</span></button>
+      <div class="accordion-body"><div class="accordion-body-inner">네, 모든 코드는 자유롭게 사용, 수정, 배포할 수 있습니다. 개인 프로젝트뿐만 아니라 상업적 프로젝트에서도 활용 가능합니다. 코드를 참고하여 자신의 프로젝트에 맞게 커스터마이징하세요.</div></div>
+    </div>
+    <div class="accordion-item" data-accordion>
+      <button class="accordion-header">기여할 수 있는 방법이 있나요? <span class="chevron">▼</span></button>
+      <div class="accordion-body"><div class="accordion-body-inner">물론입니다! 새로운 데모를 추가하거나, 기존 데모를 개선하거나, 버그를 수정하는 등 다양한 방법으로 기여할 수 있습니다. PR을 보내주시면 검토 후 반영하겠습니다.</div></div>
+    </div>
+
+    <div class="instruction">❓ 질문을 클릭하면 답변이 펼쳐집니다 (한 번에 하나만 열림)</div>
+  </div>
+
+  <script>
+    const items = document.querySelectorAll('[data-accordion]');
+    items.forEach(item => {
+      const header = item.querySelector('.accordion-header');
+      const body = item.querySelector('.accordion-body');
+      header.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+        items.forEach(other => {
+          other.classList.remove('active');
+          other.querySelector('.accordion-body').style.maxHeight = '0';
+        });
+        if (!isActive) {
+          item.classList.add('active');
+          body.style.maxHeight = body.scrollHeight + 'px';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

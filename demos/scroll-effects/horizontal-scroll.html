@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horizontal Scroll</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+  .intro { height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .intro h1 { font-size: 36px; margin-bottom: 12px; }
+  .intro p { font-size: 16px; opacity: 0.5; }
+  .horizontal-section { position: relative; height: 500vh; }
+  .sticky-container { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+  .panels-track { display: flex; gap: 0; height: 100%; will-change: transform; }
+  .panel { min-width: 100vw; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px; text-align: center; }
+  .panel h2 { font-size: 48px; margin-bottom: 16px; }
+  .panel p { font-size: 18px; opacity: 0.7; max-width: 400px; }
+  .panel .icon { font-size: 64px; margin-bottom: 24px; width: 120px; height: 120px; border-radius: 28px; display: flex; align-items: center; justify-content: center; }
+  .panel-1 { background: linear-gradient(135deg, #1a0533, #0f0f11); }
+  .panel-1 .icon { background: #7c3aed33; }
+  .panel-2 { background: linear-gradient(135deg, #0a1a33, #0f0f11); }
+  .panel-2 .icon { background: #3b82f633; }
+  .panel-3 { background: linear-gradient(135deg, #0a2a1a, #0f0f11); }
+  .panel-3 .icon { background: #10b98133; }
+  .panel-4 { background: linear-gradient(135deg, #2a1a0a, #0f0f11); }
+  .panel-4 .icon { background: #f59e0b33; }
+  .panel-5 { background: linear-gradient(135deg, #2a0a0a, #0f0f11); }
+  .panel-5 .icon { background: #ef444433; }
+  .scroll-indicator { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s ease; }
+  .dot.active { background: #fff; width: 24px; border-radius: 4px; }
+  .outro { height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .outro h2 { font-size: 28px; margin-bottom: 12px; opacity: 0.6; }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+
+<section class="intro">
+  <h1>Horizontal Scroll</h1>
+  <p>세로 스크롤이 가로 스크롤로 변환됩니다</p>
+</section>
+
+<section class="horizontal-section" id="horizontalSection">
+  <div class="sticky-container">
+    <div class="panels-track" id="panelsTrack">
+      <div class="panel panel-1">
+        <div class="icon">&#9670;</div>
+        <h2>Panel 1</h2>
+        <p>디자인 — 아름다운 인터페이스를 만들어냅니다</p>
+      </div>
+      <div class="panel panel-2">
+        <div class="icon">&#9733;</div>
+        <h2>Panel 2</h2>
+        <p>개발 — 견고한 코드로 구현합니다</p>
+      </div>
+      <div class="panel panel-3">
+        <div class="icon">&#9654;</div>
+        <h2>Panel 3</h2>
+        <p>배포 — 빠르고 안정적으로 전달합니다</p>
+      </div>
+      <div class="panel panel-4">
+        <div class="icon">&#9830;</div>
+        <h2>Panel 4</h2>
+        <p>분석 — 데이터를 기반으로 개선합니다</p>
+      </div>
+      <div class="panel panel-5">
+        <div class="icon">&#10084;</div>
+        <h2>Panel 5</h2>
+        <p>반복 — 더 나은 경험을 향해 발전합니다</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="scroll-indicator" id="scrollIndicator">
+  <div class="dot active"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+</div>
+
+<section class="outro">
+  <h2>가로 스크롤 섹션 끝</h2>
+</section>
+
+<script>
+(function() {
+  var section = document.getElementById('horizontalSection');
+  var track = document.getElementById('panelsTrack');
+  var dots = document.querySelectorAll('.dot');
+  var panelCount = 5;
+
+  function update() {
+    var rect = section.getBoundingClientRect();
+    var sectionTop = -rect.top;
+    var sectionHeight = section.offsetHeight - window.innerHeight;
+    var progress = Math.max(0, Math.min(1, sectionTop / sectionHeight));
+    var maxTranslate = (panelCount - 1) * window.innerWidth;
+    var translateX = progress * maxTranslate;
+    track.style.transform = 'translateX(-' + translateX + 'px)';
+
+    var activeIndex = Math.min(Math.floor(progress * panelCount), panelCount - 1);
+    dots.forEach(function(dot, i) {
+      dot.classList.toggle('active', i === activeIndex);
+    });
+
+    var indicator = document.getElementById('scrollIndicator');
+    if (rect.top <= 0 && rect.bottom >= window.innerHeight) {
+      indicator.style.opacity = '1';
+    } else {
+      indicator.style.opacity = '0';
+    }
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>

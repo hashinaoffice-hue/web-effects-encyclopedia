@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컨펫티 축하</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+
+  canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+  .btn { padding: 20px 48px; font-size: 20px; font-weight: 700; border: none; border-radius: 16px; background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; cursor: pointer; transition: all 0.3s; position: relative; z-index: 5; }
+  .btn:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(108, 92, 231, 0.4); }
+  .btn:active { transform: scale(0.95); }
+
+  .message { font-size: 14px; color: rgba(255,255,255,0.4); margin-top: 20px; }
+  .info { position: fixed; bottom: 16px; font-size: 12px; color: rgba(255,255,255,0.3); }
+</style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <button class="btn" id="celebrate">🎉 축하하기</button>
+  <div class="message">버튼을 클릭하면 컨펫티가 터집니다!</div>
+  <div class="info">클릭하여 축하 효과를 확인하세요</div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const COLORS = ['#6c5ce7','#00cec9','#fdcb6e','#e17055','#fd79a8','#55efc4','#74b9ff','#ff7675','#ffeaa7','#a29bfe'];
+
+    function createConfetti(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed * (0.5 + Math.random()),
+          vy: Math.sin(angle) * speed * (0.5 + Math.random()) - 4,
+          w: 6 + Math.random() * 8,
+          h: 4 + Math.random() * 6,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 15,
+          gravity: 0.12 + Math.random() * 0.08,
+          opacity: 1,
+          decay: 0.003 + Math.random() * 0.005,
+          shape: Math.random() > 0.5 ? 'rect' : 'circle',
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.vy += p.gravity;
+        p.y += p.vy;
+        p.vx *= 0.99;
+        p.rotation += p.rotSpeed;
+        p.opacity -= p.decay;
+
+        if (p.opacity <= 0 || p.y > canvas.height + 20) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animate);
+      }
+    }
+
+    document.getElementById('celebrate').addEventListener('click', () => {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // Multiple bursts
+      createConfetti(cx, cy, 120);
+      setTimeout(() => createConfetti(cx - 100, cy + 50, 60), 100);
+      setTimeout(() => createConfetti(cx + 100, cy + 50, 60), 200);
+
+      cancelAnimationFrame(animId);
+      animate();
+    });
+
+    // Auto-trigger for demo
+    setTimeout(() => document.getElementById('celebrate').click(), 800);
+    setInterval(() => document.getElementById('celebrate').click(), 4000);
+  </script>
+</body>
+</html>

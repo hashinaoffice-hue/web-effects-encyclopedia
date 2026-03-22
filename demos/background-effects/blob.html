@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blob Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0f0f11;
+  }
+  .blob-container {
+    position: fixed;
+    inset: 0;
+    filter: blur(70px);
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    opacity: 0.55;
+  }
+  .blob-1 {
+    width: 45vmax;
+    height: 45vmax;
+    background: #7c3aed;
+    border-radius: 40% 60% 55% 45% / 55% 40% 60% 45%;
+    top: 10%;
+    left: 5%;
+    animation: morph1 16s ease-in-out infinite, float1 20s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 40vmax;
+    height: 40vmax;
+    background: #ec4899;
+    border-radius: 55% 45% 40% 60% / 45% 55% 45% 55%;
+    top: 30%;
+    right: 5%;
+    animation: morph2 18s ease-in-out infinite, float2 22s ease-in-out infinite;
+  }
+  .blob-3 {
+    width: 50vmax;
+    height: 50vmax;
+    background: #3b82f6;
+    border-radius: 45% 55% 60% 40% / 60% 45% 55% 40%;
+    bottom: -5%;
+    left: 25%;
+    animation: morph3 20s ease-in-out infinite, float3 18s ease-in-out infinite;
+  }
+  .blob-4 {
+    width: 30vmax;
+    height: 30vmax;
+    background: #06b6d4;
+    border-radius: 60% 40% 45% 55% / 40% 60% 50% 50%;
+    top: 5%;
+    right: 25%;
+    animation: morph4 14s ease-in-out infinite, float4 24s ease-in-out infinite;
+    opacity: 0.4;
+  }
+  @keyframes morph1 {
+    0%, 100% { border-radius: 40% 60% 55% 45% / 55% 40% 60% 45%; }
+    25% { border-radius: 55% 45% 40% 60% / 40% 55% 50% 50%; }
+    50% { border-radius: 45% 55% 60% 40% / 60% 40% 45% 55%; }
+    75% { border-radius: 60% 40% 50% 50% / 45% 60% 55% 45%; }
+  }
+  @keyframes morph2 {
+    0%, 100% { border-radius: 55% 45% 40% 60% / 45% 55% 45% 55%; }
+    25% { border-radius: 40% 60% 55% 45% / 60% 40% 55% 45%; }
+    50% { border-radius: 60% 40% 45% 55% / 50% 50% 40% 60%; }
+    75% { border-radius: 45% 55% 60% 40% / 55% 45% 60% 40%; }
+  }
+  @keyframes morph3 {
+    0%, 100% { border-radius: 45% 55% 60% 40% / 60% 45% 55% 40%; }
+    25% { border-radius: 60% 40% 45% 55% / 40% 60% 45% 55%; }
+    50% { border-radius: 40% 60% 50% 50% / 55% 45% 60% 40%; }
+    75% { border-radius: 55% 45% 40% 60% / 45% 55% 50% 50%; }
+  }
+  @keyframes morph4 {
+    0%, 100% { border-radius: 60% 40% 45% 55% / 40% 60% 50% 50%; }
+    33% { border-radius: 45% 55% 55% 45% / 55% 45% 40% 60%; }
+    66% { border-radius: 50% 50% 40% 60% / 60% 40% 55% 45%; }
+  }
+  @keyframes float1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(10vw, 8vh) rotate(5deg); }
+    50% { transform: translate(-5vw, 15vh) rotate(-3deg); }
+    75% { transform: translate(8vw, 5vh) rotate(2deg); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-12vw, -5vh) rotate(-4deg); }
+    50% { transform: translate(5vw, -12vh) rotate(6deg); }
+    75% { transform: translate(-8vw, 3vh) rotate(-2deg); }
+  }
+  @keyframes float3 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(8vw, -10vh) rotate(3deg); }
+    50% { transform: translate(-10vw, -5vh) rotate(-5deg); }
+    75% { transform: translate(5vw, -8vh) rotate(4deg); }
+  }
+  @keyframes float4 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-15vw, 10vh) rotate(-6deg); }
+    50% { transform: translate(10vw, 15vh) rotate(4deg); }
+    75% { transform: translate(-5vw, 5vh) rotate(-3deg); }
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="title">Blob Background</div>
+</body>
+</html>

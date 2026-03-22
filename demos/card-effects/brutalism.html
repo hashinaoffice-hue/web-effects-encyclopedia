@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brutalist Cards</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Courier New', Courier, monospace;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 40px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    border-bottom: 4px solid #fff;
+    padding-bottom: 8px;
+  }
+  .container {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+  }
+  .brutal-card {
+    width: 290px;
+    border: 3px solid;
+    padding: 0;
+    position: relative;
+    transition: transform 0.15s ease;
+    cursor: pointer;
+  }
+  .brutal-card:hover {
+    transform: translate(-4px, -4px);
+  }
+  .brutal-card:active {
+    transform: translate(0, 0);
+  }
+
+  /* Card 1 - Yellow */
+  .brutal-card.yellow {
+    border-color: #facc15;
+    background: #1a1a11;
+    box-shadow: 8px 8px 0 #facc15;
+  }
+  .brutal-card.yellow:hover {
+    box-shadow: 12px 12px 0 #facc15;
+  }
+  .brutal-card.yellow .card-header {
+    background: #facc15;
+    color: #000;
+  }
+  .brutal-card.yellow .card-tag {
+    background: #facc15;
+    color: #000;
+  }
+  .brutal-card.yellow .card-btn {
+    border-color: #facc15;
+    color: #facc15;
+  }
+  .brutal-card.yellow .card-btn:hover {
+    background: #facc15;
+    color: #000;
+  }
+
+  /* Card 2 - Cyan */
+  .brutal-card.cyan {
+    border-color: #22d3ee;
+    background: #0f1a1a;
+    box-shadow: 8px 8px 0 #22d3ee;
+  }
+  .brutal-card.cyan:hover {
+    box-shadow: 12px 12px 0 #22d3ee;
+  }
+  .brutal-card.cyan .card-header {
+    background: #22d3ee;
+    color: #000;
+  }
+  .brutal-card.cyan .card-tag {
+    background: #22d3ee;
+    color: #000;
+  }
+  .brutal-card.cyan .card-btn {
+    border-color: #22d3ee;
+    color: #22d3ee;
+  }
+  .brutal-card.cyan .card-btn:hover {
+    background: #22d3ee;
+    color: #000;
+  }
+
+  /* Card 3 - Magenta */
+  .brutal-card.magenta {
+    border-color: #e879f9;
+    background: #1a0f1a;
+    box-shadow: 8px 8px 0 #e879f9;
+  }
+  .brutal-card.magenta:hover {
+    box-shadow: 12px 12px 0 #e879f9;
+  }
+  .brutal-card.magenta .card-header {
+    background: #e879f9;
+    color: #000;
+  }
+  .brutal-card.magenta .card-tag {
+    background: #e879f9;
+    color: #000;
+  }
+  .brutal-card.magenta .card-btn {
+    border-color: #e879f9;
+    color: #e879f9;
+  }
+  .brutal-card.magenta .card-btn:hover {
+    background: #e879f9;
+    color: #000;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    border-bottom: 3px solid;
+    border-color: inherit;
+  }
+  .card-body {
+    padding: 24px 20px;
+  }
+  .card-num {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 12px;
+    opacity: 0.2;
+  }
+  .card-body h3 {
+    font-size: 20px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .card-body p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .card-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  .card-divider {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    margin: 0 -20px 18px;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 18px;
+  }
+  .card-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 3px solid;
+    background: transparent;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+</style>
+</head>
+<body>
+<h1>Brutalism</h1>
+<div class="container">
+  <div class="brutal-card yellow">
+    <div class="card-header">Issue No. 001</div>
+    <div class="card-body">
+      <div class="card-num">01</div>
+      <h3>Raw Power</h3>
+      <span class="card-tag">Manifesto</span>
+      <p>Bold shadows, thick borders, and unapologetic typography. Design stripped to its structural core.</p>
+      <div class="card-divider"></div>
+      <div class="card-meta">
+        <span>2026.03.21</span>
+        <span>Vol. I</span>
+      </div>
+      <button class="card-btn">Read More &rarr;</button>
+    </div>
+  </div>
+
+  <div class="brutal-card cyan">
+    <div class="card-header">Issue No. 002</div>
+    <div class="card-body">
+      <div class="card-num">02</div>
+      <h3>No Apology</h3>
+      <span class="card-tag">Movement</span>
+      <p>Rejecting polish for honesty. Every element serves a function and declares its presence loudly.</p>
+      <div class="card-divider"></div>
+      <div class="card-meta">
+        <span>2026.03.21</span>
+        <span>Vol. II</span>
+      </div>
+      <button class="card-btn">Read More &rarr;</button>
+    </div>
+  </div>
+
+  <div class="brutal-card magenta">
+    <div class="card-header">Issue No. 003</div>
+    <div class="card-body">
+      <div class="card-num">03</div>
+      <h3>Break Rules</h3>
+      <span class="card-tag">Rebellion</span>
+      <p>Asymmetry over balance. Contrast over harmony. The anti-design that became a design movement.</p>
+      <div class="card-divider"></div>
+      <div class="card-meta">
+        <span>2026.03.21</span>
+        <span>Vol. III</span>
+      </div>
+      <button class="card-btn">Read More &rarr;</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

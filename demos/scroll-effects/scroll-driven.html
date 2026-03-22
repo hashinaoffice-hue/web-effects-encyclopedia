@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scroll-Driven Animations</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; min-height: 400vh; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+
+  /* Progress bar at top */
+  .scroll-progress { position: fixed; top: 0; left: 0; height: 4px; width: 100%; z-index: 200; background: transparent; }
+  .scroll-progress::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #7c3aed, #3b82f6, #10b981);
+    transform-origin: left;
+    animation: progressGrow linear;
+    animation-timeline: scroll();
+  }
+  @keyframes progressGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Rotating element */
+  .fixed-display { position: fixed; bottom: 32px; right: 32px; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .rotating-ring {
+    width: 80px;
+    height: 80px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top: 3px solid #7c3aed;
+    border-right: 3px solid #3b82f6;
+    border-radius: 50%;
+    animation: spinRing linear;
+    animation-timeline: scroll();
+  }
+  @keyframes spinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(1080deg); }
+  }
+  .rotating-ring-inner {
+    width: 50px;
+    height: 50px;
+    border: 2px solid rgba(255,255,255,0.05);
+    border-bottom: 2px solid #10b981;
+    border-left: 2px solid #f59e0b;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%; left: 50%;
+    margin-top: -25px; margin-left: -25px;
+    animation: spinRingReverse linear;
+    animation-timeline: scroll();
+  }
+  @keyframes spinRingReverse {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-720deg); }
+  }
+  .ring-container { position: relative; width: 80px; height: 80px; }
+  .ring-label { font-size: 12px; opacity: 0.5; }
+
+  /* Growing circle */
+  .circle-section { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 48px; }
+  .growing-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #7c3aed66, #3b82f633, transparent);
+    border: 2px solid #7c3aed44;
+    animation: growCircle linear;
+    animation-timeline: scroll();
+  }
+  @keyframes growCircle {
+    0% { transform: scale(0.2); opacity: 0.2; border-color: #7c3aed44; }
+    50% { transform: scale(1.2); opacity: 1; border-color: #3b82f6aa; }
+    100% { transform: scale(0.6); opacity: 0.5; border-color: #10b981aa; }
+  }
+
+  /* Content sections */
+  .content { max-width: 600px; margin: 0 auto; padding: 0 24px; }
+  .text-section { padding: 80px 0; }
+  .text-section h2 { font-size: 32px; margin-bottom: 20px; }
+  .text-section p { font-size: 15px; line-height: 1.8; opacity: 0.7; margin-bottom: 16px; }
+
+  /* Animated bar chart */
+  .bar-section { padding: 80px 0; }
+  .bar-section h2 { font-size: 28px; margin-bottom: 32px; text-align: center; }
+  .bars { display: flex; flex-direction: column; gap: 16px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; }
+  .bar-label { width: 80px; font-size: 13px; opacity: 0.6; text-align: right; }
+  .bar-track { flex: 1; height: 32px; background: rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transform-origin: left;
+    animation: barGrow linear;
+    animation-timeline: scroll();
+  }
+  @keyframes barGrow {
+    0% { transform: scaleX(0); }
+    40% { transform: scaleX(0); }
+    70% { transform: scaleX(1); }
+    100% { transform: scaleX(1); }
+  }
+  .bar-1 .bar-fill { background: linear-gradient(90deg, #7c3aed, #a78bfa); width: 90%; }
+  .bar-2 .bar-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); width: 75%; }
+  .bar-3 .bar-fill { background: linear-gradient(90deg, #10b981, #34d399); width: 85%; }
+  .bar-4 .bar-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); width: 60%; }
+
+  /* Fallback for browsers without scroll-driven animation support */
+  @supports not (animation-timeline: scroll()) {
+    .fallback-msg { display: block !important; }
+    .scroll-progress::after,
+    .rotating-ring,
+    .rotating-ring-inner,
+    .growing-circle,
+    .bar-fill {
+      animation-name: none;
+    }
+    .scroll-progress::after { transform: scaleX(1); }
+    .growing-circle { transform: scale(1); opacity: 1; }
+    .bar-fill { transform: scaleX(1); }
+    .rotating-ring { transform: rotate(45deg); }
+  }
+  .fallback-msg { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200; background: #f59e0b22; border: 1px solid #f59e0b44; padding: 10px 20px; border-radius: 12px; font-size: 13px; color: #fbbf24; text-align: center; max-width: 90%; }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+<div class="scroll-progress"></div>
+
+<div class="fixed-display">
+  <div class="ring-container">
+    <div class="rotating-ring"></div>
+    <div class="rotating-ring-inner"></div>
+  </div>
+  <span class="ring-label">scroll-driven</span>
+</div>
+
+<div class="fallback-msg">이 브라우저는 CSS animation-timeline: scroll()을 지원하지 않습니다. Chrome 115+ 에서 확인하세요.</div>
+
+<div class="content">
+  <div class="text-section">
+    <h2>CSS Scroll-Driven Animations</h2>
+    <p>JavaScript 없이 순수 CSS만으로 스크롤 기반 애니메이션을 구현합니다. animation-timeline: scroll() 속성을 사용합니다.</p>
+    <p>상단의 진행률 바와 오른쪽 하단의 회전 링이 스크롤에 따라 움직입니다.</p>
+  </div>
+
+  <div class="circle-section">
+    <div class="growing-circle"></div>
+  </div>
+
+  <div class="text-section">
+    <h2>작동 원리</h2>
+    <p>기존에는 JavaScript의 scroll 이벤트를 사용해야 했던 애니메이션을 CSS의 animation-timeline 속성으로 대체할 수 있습니다.</p>
+    <p>@keyframes에서 정의한 애니메이션이 시간 대신 스크롤 위치에 따라 진행됩니다.</p>
+  </div>
+
+  <div class="bar-section">
+    <h2>스킬 차트</h2>
+    <div class="bars">
+      <div class="bar-row bar-1"><span class="bar-label">CSS</span><div class="bar-track"><div class="bar-fill"></div></div></div>
+      <div class="bar-row bar-2"><span class="bar-label">JavaScript</span><div class="bar-track"><div class="bar-fill"></div></div></div>
+      <div class="bar-row bar-3"><span class="bar-label">Design</span><div class="bar-track"><div class="bar-fill"></div></div></div>
+      <div class="bar-row bar-4"><span class="bar-label">Backend</span><div class="bar-track"><div class="bar-fill"></div></div></div>
+    </div>
+  </div>
+
+  <div class="text-section">
+    <h2>브라우저 지원</h2>
+    <p>CSS scroll-driven animations는 Chrome 115+, Edge 115+ 에서 지원됩니다. 지원하지 않는 브라우저에서는 정적 상태로 표시됩니다.</p>
+    <p>@supports 쿼리로 폴백을 제공하여 모든 환경에서 콘텐츠가 정상적으로 보이도록 합니다.</p>
+  </div>
+</div>
+</body>
+</html>

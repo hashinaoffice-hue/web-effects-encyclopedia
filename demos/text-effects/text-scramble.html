@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Scramble Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Courier New', monospace;
+  }
+  .container { text-align: center; padding: 2rem; }
+  .scramble-text {
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 700;
+    color: #e0e0e0;
+    letter-spacing: 0.05em;
+    min-height: 1.4em;
+  }
+  .scramble-text .resolved {
+    color: #00e5ff;
+  }
+  .scramble-text .scrambling {
+    color: #555;
+  }
+  .label {
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin-top: 2.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="scramble-text" id="output"></div>
+  <div class="label">Text Scramble Effect</div>
+</div>
+<script>
+  const phrases = [
+    'WEB EFFECTS',
+    '웹 이펙트 백과',
+    'CREATIVE CODE',
+    '디지털 아트',
+    'ANIMATION'
+  ];
+  const chars = '!@#$%^&*()_+-=[]{}|;:,.<>?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const output = document.getElementById('output');
+  let phraseIndex = 0;
+
+  function scrambleTo(target) {
+    return new Promise((resolve) => {
+      const length = target.length;
+      const duration = 1800;
+      const stepsPerChar = 8;
+      const resolved = new Array(length).fill(false);
+      let frame = 0;
+      const totalFrames = length * stepsPerChar;
+
+      function tick() {
+        let html = '';
+        const progress = frame / totalFrames;
+
+        for (let i = 0; i < length; i++) {
+          const charThreshold = (i / length) * 0.7 + 0.3;
+          if (progress >= charThreshold && !resolved[i]) {
+            resolved[i] = true;
+          }
+          if (resolved[i]) {
+            html += '<span class="resolved">' + escapeHtml(target[i]) + '</span>';
+          } else {
+            const randChar = chars[Math.floor(Math.random() * chars.length)];
+            html += '<span class="scrambling">' + escapeHtml(randChar) + '</span>';
+          }
+        }
+        output.innerHTML = html;
+        frame++;
+
+        if (frame <= totalFrames) {
+          requestAnimationFrame(tick);
+        } else {
+          output.innerHTML = '';
+          for (let i = 0; i < length; i++) {
+            const s = document.createElement('span');
+            s.className = 'resolved';
+            s.textContent = target[i];
+            output.appendChild(s);
+          }
+          resolve();
+        }
+      }
+      tick();
+    });
+  }
+
+  function escapeHtml(c) {
+    if (c === '<') return '&lt;';
+    if (c === '>') return '&gt;';
+    if (c === '&') return '&amp;';
+    return c;
+  }
+
+  async function loop() {
+    while (true) {
+      await scrambleTo(phrases[phraseIndex]);
+      await new Promise(r => setTimeout(r, 2000));
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+    }
+  }
+
+  loop();
+</script>
+</body>
+</html>

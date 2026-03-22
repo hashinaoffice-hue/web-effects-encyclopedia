@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인터랙티브 CTA 섹션 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f0f11; color: #e8e8ec;
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Animated mesh background ── */
+.mesh-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 25% 30%, rgba(99,102,241,0.12), transparent),
+    radial-gradient(ellipse 500px 500px at 75% 70%, rgba(168,85,247,0.1), transparent),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(236,72,153,0.06), transparent);
+  animation: meshShift 12s ease-in-out infinite alternate;
+}
+@keyframes meshShift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(30deg); }
+}
+
+/* ── Floating glow orbs ── */
+.orb {
+  position: fixed; border-radius: 50%; pointer-events: none;
+  filter: blur(60px); z-index: 0;
+}
+.orb:nth-child(1) {
+  width: 300px; height: 300px; top: 10%; left: 15%;
+  background: rgba(99,102,241,0.12);
+  animation: orbFloat1 8s ease-in-out infinite;
+}
+.orb:nth-child(2) {
+  width: 200px; height: 200px; bottom: 20%; right: 10%;
+  background: rgba(236,72,153,0.1);
+  animation: orbFloat2 10s ease-in-out infinite;
+}
+.orb:nth-child(3) {
+  width: 250px; height: 250px; top: 60%; left: 60%;
+  background: rgba(168,85,247,0.08);
+  animation: orbFloat3 7s ease-in-out infinite;
+}
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(40px, -30px); }
+}
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-30px, 20px); }
+}
+@keyframes orbFloat3 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(20px, 40px); }
+}
+
+/* ── CTA Section ── */
+.cta-section {
+  position: relative; z-index: 1;
+  text-align: center; padding: 40px;
+}
+
+/* ── Heading ── */
+.cta-heading {
+  font-size: clamp(36px, 7vw, 64px); font-weight: 800;
+  line-height: 1.15; margin-bottom: 16px;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 40%, #ec4899 70%, #f43f5e 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: gradientText 4s ease-in-out infinite alternate;
+}
+@keyframes gradientText {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* ── Typewriter Subtitle ── */
+.subtitle-wrap {
+  height: 28px; margin-bottom: 48px;
+  display: flex; align-items: center; justify-content: center;
+}
+.subtitle {
+  font-size: 17px; color: rgba(255,255,255,0.45);
+  border-right: 2px solid rgba(255,255,255,0.4);
+  white-space: nowrap; overflow: hidden;
+  width: 0;
+  animation: typewriter 2.5s steps(25) 0.5s forwards, blink 0.6s step-end infinite;
+}
+@keyframes typewriter { to { width: 21ch; } }
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+
+/* ── CTA Button ── */
+.cta-btn-wrap {
+  position: relative; display: inline-block; margin-bottom: 28px;
+  padding: 3px; border-radius: 20px;
+  background: conic-gradient(from var(--angle, 0deg), #6366f1, #a855f7, #ec4899, #f43f5e, #6366f1);
+  animation: rotateBorder 3s linear infinite;
+}
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes rotateBorder {
+  to { --angle: 360deg; }
+}
+.cta-btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 20px 56px; border-radius: 17px;
+  background: #0f0f11;
+  font-size: 20px; font-weight: 700; color: #e8e8ec;
+  border: none; cursor: pointer;
+  overflow: hidden; transition: transform 0.15s ease, box-shadow 0.3s ease;
+  min-width: 260px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.cta-btn:hover {
+  box-shadow: 0 0 40px rgba(168,85,247,0.2);
+}
+.cta-btn.success {
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.15));
+  box-shadow: 0 0 60px rgba(168,85,247,0.3);
+}
+
+/* Ripple */
+.ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(168,85,247,0.35);
+  transform: scale(0); animation: rippleOut 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleOut {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ── Ghost Button ── */
+.ghost-btn {
+  display: inline-block; position: relative;
+  padding: 12px 32px;
+  font-size: 15px; color: rgba(255,255,255,0.5);
+  background: none; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+.ghost-btn::after {
+  content: ''; position: absolute;
+  bottom: 8px; left: 50%; width: 0; height: 1px;
+  background: #a855f7;
+  transform: translateX(-50%);
+  transition: width 0.3s ease;
+}
+.ghost-btn:hover {
+  color: rgba(255,255,255,0.8);
+  border-color: rgba(168,85,247,0.3);
+}
+.ghost-btn:hover::after { width: 60%; }
+
+/* ── Confetti Canvas ── */
+#confetti {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<div class="orb"></div>
+<div class="orb"></div>
+<div class="orb"></div>
+
+<canvas id="confetti"></canvas>
+
+<section class="cta-section">
+  <h1 class="cta-heading">지금 시작하세요</h1>
+  <div class="subtitle-wrap">
+    <p class="subtitle">더 나은 내일을 위한 첫 걸음을 내딛으세요</p>
+  </div>
+  <div class="cta-btn-wrap" id="btnWrap">
+    <button class="cta-btn" id="ctaBtn">무료로 시작하기</button>
+  </div>
+  <br><br>
+  <button class="ghost-btn">자세히 알아보기 &rarr;</button>
+</section>
+
+<script>
+/* ── Magnetic Effect ── */
+const btnWrap = document.getElementById('btnWrap');
+const ctaBtn = document.getElementById('ctaBtn');
+const MAGNETIC_RANGE = 150;
+const MAGNETIC_STRENGTH = 0.3;
+let isSuccess = false;
+
+document.addEventListener('mousemove', e => {
+  if (isSuccess) return;
+  const rect = btnWrap.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = e.clientX - cx;
+  const dy = e.clientY - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+
+  if (dist < MAGNETIC_RANGE) {
+    const pull = (1 - dist / MAGNETIC_RANGE) * MAGNETIC_STRENGTH;
+    btnWrap.style.transform = `translate(${dx * pull}px, ${dy * pull}px)`;
+  } else {
+    btnWrap.style.transform = 'translate(0, 0)';
+  }
+});
+
+/* ── Ripple Effect ── */
+ctaBtn.addEventListener('click', e => {
+  if (isSuccess) return;
+
+  // Ripple
+  const rect = ctaBtn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  ctaBtn.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+
+  // Success state
+  setTimeout(() => {
+    isSuccess = true;
+    ctaBtn.classList.add('success');
+    ctaBtn.textContent = '\uD83C\uDF89 환영합니다!';
+    btnWrap.style.transform = 'translate(0, 0)';
+    fireConfetti();
+
+    // Reset after 3s
+    setTimeout(() => {
+      isSuccess = false;
+      ctaBtn.classList.remove('success');
+      ctaBtn.textContent = '무료로 시작하기';
+    }, 3000);
+  }, 300);
+});
+
+/* ── Confetti ── */
+const confettiCvs = document.getElementById('confetti');
+const cctx = confettiCvs.getContext('2d');
+let cW, cH;
+function resizeConfetti() {
+  cW = confettiCvs.width = innerWidth;
+  cH = confettiCvs.height = innerHeight;
+}
+resizeConfetti();
+window.addEventListener('resize', resizeConfetti);
+
+let confettiPieces = [];
+const COLORS = ['#6366f1', '#a855f7', '#ec4899', '#f43f5e', '#eab308', '#22c55e', '#06b6d4'];
+
+class Confetti {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.w = Math.random() * 10 + 5;
+    this.h = Math.random() * 6 + 3;
+    this.vx = (Math.random() - 0.5) * 16;
+    this.vy = Math.random() * -18 - 4;
+    this.rot = Math.random() * 360;
+    this.rotV = (Math.random() - 0.5) * 15;
+    this.gravity = 0.45;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.alpha = 1;
+  }
+  update() {
+    this.vy += this.gravity;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.rot += this.rotV;
+    this.vx *= 0.98;
+    if (this.y > cH) this.alpha -= 0.05;
+  }
+  draw() {
+    if (this.alpha <= 0) return;
+    cctx.save();
+    cctx.translate(this.x, this.y);
+    cctx.rotate(this.rot * Math.PI / 180);
+    cctx.globalAlpha = Math.max(0, this.alpha);
+    cctx.fillStyle = this.color;
+    cctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+    cctx.restore();
+  }
+}
+
+function fireConfetti() {
+  const cx = cW / 2, cy = cH / 2;
+  for (let i = 0; i < 120; i++) {
+    confettiPieces.push(new Confetti(cx + (Math.random() - 0.5) * 40, cy));
+  }
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, cW, cH);
+  confettiPieces = confettiPieces.filter(p => p.alpha > 0);
+  confettiPieces.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+/* ── conic-gradient fallback for browsers without @property ── */
+(function() {
+  if (!CSS.supports('animation-name: rotateBorder')) {
+    let angle = 0;
+    function rotateFallback() {
+      angle = (angle + 1.2) % 360;
+      btnWrap.style.background = `conic-gradient(from ${angle}deg, #6366f1, #a855f7, #ec4899, #f43f5e, #6366f1)`;
+      requestAnimationFrame(rotateFallback);
+    }
+    rotateFallback();
+  }
+})();
+</script>
+</body>
+</html>

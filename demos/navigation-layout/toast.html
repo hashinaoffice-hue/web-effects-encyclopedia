@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toast Notifications</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  h1 {
+    font-size: 2rem; margin-bottom: 12px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 40px; font-size: 0.95rem; }
+  .buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .trigger-btn {
+    padding: 14px 28px; border-radius: 12px; border: none;
+    font-size: 0.95rem; font-family: inherit; cursor: pointer;
+    color: #fff; transition: transform 0.2s, opacity 0.2s;
+  }
+  .trigger-btn:hover { transform: scale(1.04); }
+  .trigger-btn.success { background: #16a34a; }
+  .trigger-btn.error { background: #dc2626; }
+  .trigger-btn.info { background: #2563eb; }
+  .toast-container {
+    position: fixed; top: 20px; right: 20px; z-index: 1000;
+    display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  }
+  .toast {
+    min-width: 300px; padding: 16px 20px; border-radius: 12px;
+    background: #1e1e22; border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: flex-start; gap: 12px;
+    transform: translateX(120%); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: auto; position: relative; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateX(0); opacity: 1; }
+  .toast.hide { transform: translateX(120%); opacity: 0; }
+  .toast-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .toast-body { flex: 1; }
+  .toast-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+  .toast-msg { font-size: 0.82rem; color: #9ca3af; }
+  .toast-close {
+    background: none; border: none; color: #666; font-size: 16px;
+    cursor: pointer; padding: 0; line-height: 1;
+  }
+  .toast-close:hover { color: #aaa; }
+  .toast-progress {
+    position: absolute; bottom: 0; left: 0; height: 3px;
+    border-radius: 0 0 0 12px;
+    animation: progress 3s linear forwards;
+  }
+  .toast.success .toast-progress { background: #16a34a; }
+  .toast.error .toast-progress { background: #dc2626; }
+  .toast.info .toast-progress { background: #2563eb; }
+  @keyframes progress { from { width: 100%; } to { width: 0%; } }
+</style>
+</head>
+<body>
+  <h1>Toast Notifications</h1>
+  <p class="hint">버튼을 클릭하여 토스트 알림을 띄워보세요</p>
+  <div class="buttons">
+    <button class="trigger-btn success" onclick="showToast('success')">✅ 성공 알림</button>
+    <button class="trigger-btn error" onclick="showToast('error')">❌ 에러 알림</button>
+    <button class="trigger-btn info" onclick="showToast('info')">ℹ️ 정보 알림</button>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+
+<script>
+var toastData = {
+  success: { icon: '✅', title: '성공!', msg: '작업이 성공적으로 완료되었습니다.' },
+  error:   { icon: '❌', title: '오류 발생', msg: '문제가 발생했습니다. 다시 시도해주세요.' },
+  info:    { icon: 'ℹ️', title: '안내', msg: '새로운 업데이트가 있습니다.' }
+};
+
+function showToast(type) {
+  var d = toastData[type];
+  var container = document.getElementById('toastContainer');
+  var toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML =
+    '<span class="toast-icon">' + d.icon + '</span>' +
+    '<div class="toast-body"><div class="toast-title">' + d.title + '</div><div class="toast-msg">' + d.msg + '</div></div>' +
+    '<button class="toast-close" onclick="dismissToast(this.parentElement)">&times;</button>' +
+    '<div class="toast-progress"></div>';
+  container.appendChild(toast);
+  requestAnimationFrame(function() { toast.classList.add('show'); });
+  setTimeout(function() { dismissToast(toast); }, 3000);
+}
+
+function dismissToast(toast) {
+  if (!toast || !toast.parentElement) return;
+  toast.classList.remove('show');
+  toast.classList.add('hide');
+  setTimeout(function() { if (toast.parentElement) toast.parentElement.removeChild(toast); }, 400);
+}
+</script>
+</body>
+</html>

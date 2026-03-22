@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Cursor</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    pointer-events: none;
+  }
+  .hint { color: #888; margin-bottom: 50px; font-size: 0.95rem; pointer-events: none; }
+  .cursor-ring {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #6366f1;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: width 0.2s, height 0.2s, border-color 0.2s, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-dot {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #6366f1;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: background 0.2s;
+  }
+  .cursor-ring.hovering {
+    width: 56px;
+    height: 56px;
+    border-color: #ec4899;
+    background: rgba(236, 72, 153, 0.1);
+  }
+  .cursor-dot.hovering {
+    background: #ec4899;
+  }
+  .buttons {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 600px;
+  }
+  .btn {
+    padding: 14px 32px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .btn:hover {
+    background: rgba(99,102,241,0.15);
+    border-color: rgba(99,102,241,0.4);
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+    border-color: rgba(99,102,241,0.3);
+  }
+  .btn-accent:hover {
+    background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.35));
+  }
+  .link-row {
+    margin-top: 30px;
+    display: flex;
+    gap: 30px;
+  }
+  .link-row a {
+    color: #818cf8;
+    text-decoration: underline;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+  <div class="cursor-ring" id="ring"></div>
+  <div class="cursor-dot" id="dot"></div>
+
+  <h1>Custom Cursor</h1>
+  <p class="hint">마우스를 움직여보세요 - 버튼 위에 올려보세요</p>
+  <div class="buttons">
+    <button class="btn interactive">Button 1</button>
+    <button class="btn btn-accent interactive">Accent</button>
+    <button class="btn interactive">Button 3</button>
+    <button class="btn btn-accent interactive">Hover Me</button>
+    <button class="btn interactive">Click</button>
+    <button class="btn btn-accent interactive">Action</button>
+  </div>
+  <div class="link-row">
+    <a href="#" class="interactive" onclick="return false">Link One</a>
+    <a href="#" class="interactive" onclick="return false">Link Two</a>
+    <a href="#" class="interactive" onclick="return false">Link Three</a>
+  </div>
+<script>
+(function() {
+  var ring = document.getElementById('ring');
+  var dot = document.getElementById('dot');
+  var mouseX = 0, mouseY = 0;
+  var ringX = 0, ringY = 0;
+  var lerp = 0.15;
+
+  document.addEventListener('mousemove', function(e) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+  });
+
+  function animate() {
+    ringX += (mouseX - ringX) * lerp;
+    ringY += (mouseY - ringY) * lerp;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  var interactives = document.querySelectorAll('.interactive');
+  interactives.forEach(function(el) {
+    el.addEventListener('mouseenter', function() {
+      ring.classList.add('hovering');
+      dot.classList.add('hovering');
+    });
+    el.addEventListener('mouseleave', function() {
+      ring.classList.remove('hovering');
+      dot.classList.remove('hovering');
+    });
+  });
+})();
+</script>
+</body>
+</html>

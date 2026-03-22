@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Tilt</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+  .info {
+    opacity: 0.4; font-size: 0.85rem; margin-bottom: 40px;
+  }
+  .cards {
+    display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;
+    padding: 20px; perspective: 1000px;
+  }
+  .tilt-card {
+    width: 260px; height: 340px; border-radius: 16px;
+    position: relative; overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out, box-shadow 0.3s;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .tilt-card:hover {
+    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.25);
+  }
+  .tilt-bg {
+    position: absolute; inset: 0;
+  }
+  .tilt-shine {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(255,255,255,0.25) 0%,
+      transparent 60%
+    );
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .tilt-card:hover .tilt-shine { opacity: 1; }
+  .tilt-content {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  }
+  .tilt-content h3 {
+    font-size: 1rem; margin-bottom: 4px;
+  }
+  .tilt-content p {
+    font-size: 0.75rem; opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="info">카드 위에서 마우스를 움직여 3D 틸트 효과를 확인하세요</div>
+<div class="cards" id="cards"></div>
+<script>
+const cardData = [
+  {
+    bg: 'linear-gradient(135deg, #8b5cf6, #6d28d9, #4c1d95)',
+    title: '보라빛 황혼',
+    desc: '3D 틸트 + 빛 반사',
+  },
+  {
+    bg: 'linear-gradient(135deg, #ec4899, #be185d, #831843)',
+    title: '분홍빛 노을',
+    desc: '마우스 추적 반사',
+  },
+  {
+    bg: 'linear-gradient(135deg, #06b6d4, #0891b2, #164e63)',
+    title: '푸른 바다',
+    desc: '원근감 변환 효과',
+  },
+];
+
+const container = document.getElementById('cards');
+
+cardData.forEach(data => {
+  const card = document.createElement('div');
+  card.className = 'tilt-card';
+
+  const bg = document.createElement('div');
+  bg.className = 'tilt-bg';
+  bg.style.background = data.bg;
+
+  const shine = document.createElement('div');
+  shine.className = 'tilt-shine';
+
+  const content = document.createElement('div');
+  content.className = 'tilt-content';
+  content.innerHTML = `<h3>${data.title}</h3><p>${data.desc}</p>`;
+
+  card.append(bg, shine, content);
+  container.appendChild(card);
+
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const rotateX = ((y - centerY) / centerY) * -15;
+    const rotateY = ((x - centerX) / centerX) * 15;
+
+    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+
+    const shineX = (x / rect.width) * 100;
+    const shineY = (y / rect.height) * 100;
+    shine.style.background = `radial-gradient(circle at ${shineX}% ${shineY}%, rgba(255,255,255,0.3) 0%, transparent 60%)`;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'rotateX(0) rotateY(0) scale(1)';
+    card.style.transition = 'transform 0.5s ease-out, box-shadow 0.3s';
+  });
+
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'transform 0.1s ease-out, box-shadow 0.3s';
+  });
+});
+</script>
+</body>
+</html>

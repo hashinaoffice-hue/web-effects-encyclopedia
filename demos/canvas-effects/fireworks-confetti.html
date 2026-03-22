@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>폭죽/컨펫티</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; overflow: hidden; }
+  canvas { display: block; }
+  .info {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    font-family: system-ui, sans-serif; color: #fff; opacity: 0.4;
+    font-size: 0.85rem; pointer-events: none; z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="info">화면을 클릭하여 폭죽을 쏘세요 (2초마다 자동 발사)</div>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const rockets = [];
+const particles = [];
+const palettes = [
+  ['#ff6b6b','#ee5a24','#feca57','#ff9ff3'],
+  ['#48dbfb','#0abde3','#a29bfe','#6c5ce7'],
+  ['#55efc4','#00b894','#fdcb6e','#ffeaa7'],
+  ['#fd79a8','#e84393','#fab1a0','#ff7675'],
+  ['#74b9ff','#0984e3','#a29bfe','#6c5ce7'],
+];
+
+function launch(x, targetY) {
+  rockets.push({
+    x,
+    y: H + 10,
+    targetY: targetY || H * 0.12 + Math.random() * H * 0.3,
+    vy: -10 - Math.random() * 5,
+    vx: (Math.random() - 0.5) * 2,
+    trail: [],
+    hue: Math.random() * 360
+  });
+}
+
+function explode(x, y) {
+  const palette = palettes[Math.floor(Math.random() * palettes.length)];
+  const count = 80 + Math.floor(Math.random() * 60);
+  const type = Math.random();
+
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 / count) * i + (Math.random() - 0.5) * 0.5;
+    const speed = 2 + Math.random() * 6;
+    const color = palette[Math.floor(Math.random() * palette.length)];
+
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed * (type > 0.5 ? 1 : (0.5 + Math.random())),
+      vy: Math.sin(angle) * speed * (type > 0.5 ? 1 : (0.5 + Math.random())),
+      life: 1,
+      decay: 0.005 + Math.random() * 0.006,
+      color,
+      size: 3 + Math.random() * 4,
+      gravity: 0.03 + Math.random() * 0.02,
+      friction: 0.98,
+      twinkle: Math.random() > 0.7,
+      trail: []
+    });
+  }
+
+  // Add extra glitter sparks
+  for (let i = 0; i < 30; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.015 + Math.random() * 0.02,
+      color: '#fff',
+      size: 1 + Math.random() * 1.5,
+      gravity: 0.04,
+      friction: 0.97,
+      twinkle: true,
+      trail: []
+    });
+  }
+}
+
+canvas.addEventListener('click', e => {
+  launch(e.clientX, e.clientY * 0.3 + H * 0.05);
+});
+
+// Auto-launch
+setInterval(() => {
+  const count = 1 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => launch(W * 0.15 + Math.random() * W * 0.7), i * 300);
+  }
+}, 2000);
+
+// Initial launch
+setTimeout(() => { launch(W * 0.3); launch(W * 0.7); }, 300);
+
+function drawGlow(x, y, radius, color, alpha) {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, 'transparent');
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function frame() {
+  // Fade trail - higher alpha = faster clear = brighter bursts
+  ctx.fillStyle = 'rgba(15, 15, 17, 0.35)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Rockets
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.trail.push({ x: r.x, y: r.y });
+    if (r.trail.length > 12) r.trail.shift();
+
+    r.y += r.vy;
+    r.x += r.vx;
+    r.vy *= 0.99;
+
+    // Draw rocket trail
+    for (let t = 0; t < r.trail.length; t++) {
+      const alpha = (t / r.trail.length) * 0.8;
+      const size = (t / r.trail.length) * 3;
+      ctx.beginPath();
+      ctx.arc(r.trail[t].x, r.trail[t].y, size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 200, 100, ${alpha})`;
+      ctx.fill();
+    }
+
+    // Draw rocket head with glow
+    drawGlow(r.x, r.y, 15, 'rgba(255, 200, 100, 0.3)', 0.8);
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+
+    if (r.y <= r.targetY) {
+      explode(r.x, r.y);
+      // Flash at explosion
+      drawGlow(r.x, r.y, 80, 'rgba(255,255,255,0.6)', 0.8);
+      rockets.splice(i, 1);
+    }
+  }
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 5) p.trail.shift();
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.vx *= p.friction;
+    p.vy *= p.friction;
+    p.life -= p.decay;
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    // Twinkle effect
+    let alpha = p.life;
+    if (p.twinkle) {
+      alpha *= 0.5 + Math.sin(Date.now() * 0.02 + i) * 0.5;
+    }
+
+    // Draw trail
+    if (p.trail.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (let t = 1; t < p.trail.length; t++) {
+        ctx.lineTo(p.trail[t].x, p.trail[t].y);
+      }
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = alpha * 0.3;
+      ctx.lineWidth = p.size * p.life * 0.5;
+      ctx.stroke();
+    }
+
+    // Draw particle with glow
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+
+    // Soft glow for all particles when bright
+    if (p.life > 0.2) {
+      drawGlow(p.x, p.y, p.size * p.life * 5, p.color, alpha * 0.35);
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

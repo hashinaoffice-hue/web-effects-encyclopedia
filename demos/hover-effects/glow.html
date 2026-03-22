@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Hover Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .hint { color: #666; font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .cards {
+    display: flex;
+    gap: 2rem;
+  }
+  .card {
+    width: 180px;
+    height: 220px;
+    background: #1a1a2e;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    transition: box-shadow 400ms ease;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+  .card-icon { font-size: 2.4rem; }
+  .card-title { font-size: 1.1rem; font-weight: 600; }
+  .card-desc { font-size: 0.8rem; color: #666; }
+
+  /* Purple glow */
+  .card-purple:hover {
+    animation: glowPurple 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes glowPurple {
+    0% { box-shadow: 0 0 15px rgba(139,92,246,0.4), 0 0 30px rgba(139,92,246,0.15); }
+    100% { box-shadow: 0 0 25px rgba(139,92,246,0.6), 0 0 50px rgba(139,92,246,0.25); }
+  }
+
+  /* Cyan glow */
+  .card-cyan:hover {
+    animation: glowCyan 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes glowCyan {
+    0% { box-shadow: 0 0 15px rgba(6,182,212,0.4), 0 0 30px rgba(6,182,212,0.15); }
+    100% { box-shadow: 0 0 25px rgba(6,182,212,0.6), 0 0 50px rgba(6,182,212,0.25); }
+  }
+
+  /* Pink glow */
+  .card-pink:hover {
+    animation: glowPink 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes glowPink {
+    0% { box-shadow: 0 0 15px rgba(236,72,153,0.4), 0 0 30px rgba(236,72,153,0.15); }
+    100% { box-shadow: 0 0 25px rgba(236,72,153,0.6), 0 0 50px rgba(236,72,153,0.25); }
+  }
+</style>
+</head>
+<body>
+  <h1>Glow Effect</h1>
+  <p class="hint">마우스를 올려보세요</p>
+  <div class="cards">
+    <div class="card card-purple">
+      <span class="card-icon">🔮</span>
+      <span class="card-title">Purple</span>
+      <span class="card-desc">보라빛 글로우</span>
+    </div>
+    <div class="card card-cyan">
+      <span class="card-icon">💠</span>
+      <span class="card-title">Cyan</span>
+      <span class="card-desc">시안빛 글로우</span>
+    </div>
+    <div class="card card-pink">
+      <span class="card-icon">🌸</span>
+      <span class="card-title">Pink</span>
+      <span class="card-desc">핑크빛 글로우</span>
+    </div>
+  </div>
+</body>
+</html>

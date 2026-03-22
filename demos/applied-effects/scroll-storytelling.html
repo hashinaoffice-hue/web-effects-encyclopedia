@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스크롤 스토리텔링 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0f0f11;
+  --bg-2: #141418;
+  --surface: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.06);
+  --text: #e8e8ec;
+  --text-dim: rgba(255,255,255,0.45);
+  --accent: #6366f1;
+  --accent-2: #a855f7;
+  --accent-3: #ec4899;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+  z-index: 1000;
+  transition: width 0.05s linear;
+}
+
+/* ─── SECTION BASE ─── */
+section {
+  position: relative;
+  overflow: hidden;
+}
+
+.section-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ─── SECTION 1: HERO WITH PARALLAX ─── */
+.s-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.parallax-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.parallax-layer-1 {
+  background: radial-gradient(ellipse at 30% 40%, rgba(99,102,241,0.08) 0%, transparent 60%);
+}
+
+.parallax-layer-2 {
+  background: radial-gradient(ellipse at 70% 60%, rgba(168,85,247,0.06) 0%, transparent 50%);
+}
+
+.parallax-layer-3 {
+  background: radial-gradient(ellipse at 50% 80%, rgba(236,72,153,0.05) 0%, transparent 40%);
+}
+
+/* Parallax dots */
+.parallax-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(99,102,241,0.15);
+}
+
+.hero-text {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-label {
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  font-weight: 600;
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease;
+}
+
+.hero-label.visible { opacity: 1; transform: translateY(0); }
+
+.hero-title {
+  font-size: clamp(48px, 10vw, 100px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 1.05;
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 1s ease 0.2s;
+}
+
+.hero-title.visible { opacity: 1; transform: translateY(0); }
+
+.hero-title span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  margin-top: 24px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease 0.5s;
+}
+
+.hero-sub.visible { opacity: 1; transform: translateY(0); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 1s ease 1s;
+}
+
+.scroll-hint.visible { opacity: 1; }
+
+.scroll-hint span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ─── SECTION 2: TEXT HIGHLIGHT ─── */
+.s-highlight {
+  padding: 160px 0;
+  background: var(--bg-2);
+}
+
+.highlight-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.highlight-label.visible { opacity: 1; transform: translateY(0); }
+
+.highlight-text {
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: -0.5px;
+  max-width: 800px;
+}
+
+.highlight-text .word {
+  color: rgba(255,255,255,0.12);
+  transition: color 0.4s ease;
+  display: inline-block;
+}
+
+.highlight-text .word.lit {
+  color: var(--text);
+}
+
+/* ─── SECTION 3: STATS ─── */
+.s-stats {
+  padding: 140px 0;
+}
+
+.stats-label {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  font-weight: 600;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.stats-label.visible { opacity: 1; transform: translateY(0); }
+
+.stats-heading {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 64px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease 0.15s;
+}
+
+.stats-heading.visible { opacity: 1; transform: translateY(0); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 48px 24px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: all 0.7s ease;
+}
+
+.stat-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.stat-card:nth-child(2) { transition-delay: 0.15s; }
+.stat-card:nth-child(3) { transition-delay: 0.3s; }
+
+.stat-value {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.stat-suffix {
+  -webkit-text-fill-color: var(--accent-2);
+}
+
+.stat-desc {
+  font-size: 14px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+/* ─── SECTION 4: TIMELINE CARDS ─── */
+.s-timeline {
+  padding: 140px 0;
+  background: var(--bg-2);
+}
+
+.timeline-label {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-3);
+  font-weight: 600;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.timeline-label.visible { opacity: 1; transform: translateY(0); }
+
+.timeline-heading {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 80px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease 0.15s;
+}
+
+.timeline-heading.visible { opacity: 1; transform: translateY(0); }
+
+.timeline {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Center line */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border), var(--border), transparent);
+  transform: translateX(-50%);
+}
+
+.tl-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 64px;
+  position: relative;
+}
+
+.tl-item:last-child { margin-bottom: 0; }
+
+.tl-item:nth-child(odd) { flex-direction: row; }
+.tl-item:nth-child(even) { flex-direction: row-reverse; }
+
+.tl-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg-2);
+  z-index: 2;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+}
+
+.tl-card {
+  width: calc(50% - 48px);
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tl-item:nth-child(odd) .tl-card {
+  opacity: 0;
+  transform: translateX(-60px);
+}
+
+.tl-item:nth-child(even) .tl-card {
+  opacity: 0;
+  transform: translateX(60px);
+}
+
+.tl-item.visible .tl-card {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tl-year {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.tl-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.tl-desc {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* ─── SECTION 5: CTA ─── */
+.s-cta {
+  padding: 160px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(168,85,247,0.06) 50%, rgba(236,72,153,0.04) 100%);
+  pointer-events: none;
+}
+
+.cta-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 50%);
+  animation: ctaPulse 8s ease-in-out infinite;
+}
+
+@keyframes ctaPulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.cta-content {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  font-weight: 600;
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.cta-label.visible { opacity: 1; transform: translateY(0); }
+
+.cta-title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.7s ease 0.15s;
+}
+
+.cta-title.visible { opacity: 1; transform: translateY(0); }
+
+.cta-title span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta-desc {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 480px;
+  margin: 0 auto 40px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease 0.3s;
+}
+
+.cta-desc.visible { opacity: 1; transform: translateY(0); }
+
+.cta-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease 0.45s;
+}
+
+.cta-buttons.visible { opacity: 1; transform: translateY(0); }
+
+.btn {
+  padding: 16px 36px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(99,102,241,0.35);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-2px);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .stats-grid { grid-template-columns: 1fr; max-width: 360px; }
+  .timeline::before { left: 24px; }
+  .tl-item, .tl-item:nth-child(even) { flex-direction: row; padding-left: 56px; }
+  .tl-dot { left: 24px; }
+  .tl-card { width: 100%; }
+  .tl-item:nth-child(even) .tl-card { transform: translateX(-60px); }
+  .cta-buttons { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Section 1: Hero -->
+<section class="s-hero">
+  <div class="parallax-layer parallax-layer-1" data-speed="0.3"></div>
+  <div class="parallax-layer parallax-layer-2" data-speed="0.5"></div>
+  <div class="parallax-layer parallax-layer-3" data-speed="0.7"></div>
+  <div class="hero-text" data-animate>
+    <div class="hero-label" data-reveal>디지털 혁신의 시작</div>
+    <h1 class="hero-title" data-reveal><span>우리의 여정</span></h1>
+    <p class="hero-sub" data-reveal>하나의 아이디어에서 시작된 이야기가 세상을 바꾸기까지,<br>우리가 걸어온 길을 소개합니다</p>
+  </div>
+  <div class="scroll-hint" data-reveal>
+    <span>스크롤하여 탐험하기</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Section 2: Text Highlight -->
+<section class="s-highlight">
+  <div class="section-inner">
+    <div class="highlight-label" data-reveal>우리의 비전</div>
+    <p class="highlight-text" id="highlightText">
+      우리는 기술의 힘으로 사람들의 삶을 더 나은 방향으로 변화시키고자 합니다. 모든 사용자가 직관적이고 아름다운 디지털 경험을 누릴 수 있도록, 끊임없이 혁신하고 도전합니다. 디자인과 기술의 완벽한 조화를 통해 미래를 함께 만들어 갑니다.
+    </p>
+  </div>
+</section>
+
+<!-- Section 3: Stats -->
+<section class="s-stats">
+  <div class="section-inner">
+    <div class="stats-label" data-reveal>성과 지표</div>
+    <h2 class="stats-heading" data-reveal>숫자로 보는 우리의 성장</h2>
+    <div class="stats-grid">
+      <div class="stat-card" data-reveal data-counter>
+        <div class="stat-value" data-target="1234">0</div>
+        <div class="stat-desc">완료된 프로젝트</div>
+      </div>
+      <div class="stat-card" data-reveal data-counter>
+        <div class="stat-value" data-target="99.9" data-decimal="1" data-suffix="%">0</div>
+        <div class="stat-desc">고객 만족도</div>
+      </div>
+      <div class="stat-card" data-reveal data-counter>
+        <div class="stat-value" data-target="50" data-suffix="개국">0</div>
+        <div class="stat-desc">글로벌 서비스 지역</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Timeline -->
+<section class="s-timeline">
+  <div class="section-inner">
+    <div class="timeline-label" data-reveal>이정표</div>
+    <h2 class="timeline-heading" data-reveal>주요 순간들</h2>
+    <div class="timeline">
+      <div class="tl-item" data-reveal>
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-year">2019</div>
+          <div class="tl-title">회사 설립</div>
+          <div class="tl-desc">서울 강남에서 5명의 팀원으로 시작, 디지털 경험 디자인 스튜디오로 출발했습니다.</div>
+        </div>
+      </div>
+      <div class="tl-item" data-reveal>
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-year">2020</div>
+          <div class="tl-title">첫 번째 대형 프로젝트</div>
+          <div class="tl-desc">글로벌 기업의 모바일 앱 리디자인 프로젝트를 성공적으로 완료했습니다.</div>
+        </div>
+      </div>
+      <div class="tl-item" data-reveal>
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-year">2022</div>
+          <div class="tl-title">시리즈 A 투자 유치</div>
+          <div class="tl-desc">100억 원 규모의 투자를 유치하고, 아시아 시장 확장을 본격화했습니다.</div>
+        </div>
+      </div>
+      <div class="tl-item" data-reveal>
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-year">2024</div>
+          <div class="tl-title">글로벌 진출</div>
+          <div class="tl-desc">50개국에 서비스를 제공하며 글로벌 디자인 리더로 자리매김했습니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: CTA -->
+<section class="s-cta">
+  <div class="cta-bg"></div>
+  <div class="cta-content section-inner">
+    <div class="cta-label" data-reveal>함께 시작하기</div>
+    <h2 class="cta-title" data-reveal><span>다음 이야기</span>의 주인공이 되세요</h2>
+    <p class="cta-desc" data-reveal>혁신적인 디지털 경험을 함께 만들어갈<br>파트너를 찾고 있습니다</p>
+    <div class="cta-buttons" data-reveal>
+      <button class="btn btn-primary">프로젝트 시작하기</button>
+      <button class="btn btn-secondary">자세히 알아보기</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// ─── PROGRESS BAR ───
+(() => {
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    bar.style.width = progress + '%';
+  }, { passive: true });
+})();
+
+// ─── PARALLAX LAYERS ───
+(() => {
+  const layers = document.querySelectorAll('.parallax-layer[data-speed]');
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    layers.forEach(layer => {
+      const speed = parseFloat(layer.dataset.speed);
+      layer.style.transform = `translateY(${scrollY * speed * 0.3}px)`;
+    });
+  }, { passive: true });
+})();
+
+// ─── INTERSECTION OBSERVER REVEAL ───
+(() => {
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Trigger counters
+        if (entry.target.hasAttribute('data-counter')) {
+          animateCounter(entry.target);
+        }
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+})();
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(card) {
+  const el = card.querySelector('.stat-value');
+  if (!el || el.dataset.animated) return;
+  el.dataset.animated = 'true';
+
+  const target = parseFloat(el.dataset.target);
+  const decimals = parseInt(el.dataset.decimal || '0');
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const start = performance.now();
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function tick(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const val = target * easeOut(progress);
+
+    if (decimals > 0) {
+      el.textContent = val.toFixed(decimals) + suffix;
+    } else {
+      el.textContent = Math.floor(val).toLocaleString() + (progress >= 1 ? '+' : '') + suffix;
+    }
+
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+// ─── TEXT HIGHLIGHT ON SCROLL ───
+(() => {
+  const container = document.getElementById('highlightText');
+  const text = container.textContent.trim();
+  container.innerHTML = '';
+
+  // Split into words, preserving spaces
+  const words = text.split(/\s+/);
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.textContent = word;
+    container.appendChild(span);
+    if (i < words.length - 1) {
+      container.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  const wordEls = container.querySelectorAll('.word');
+
+  function updateHighlight() {
+    const rect = container.getBoundingClientRect();
+    const viewH = window.innerHeight;
+
+    // Calculate scroll progress through this section
+    // Start highlighting when section enters viewport, finish when it leaves
+    const sectionTop = rect.top;
+    const sectionHeight = rect.height;
+    const startOffset = viewH * 0.75;
+    const endOffset = viewH * 0.25;
+
+    const progress = Math.max(0, Math.min(1,
+      (startOffset - sectionTop) / (sectionHeight + startOffset - endOffset)
+    ));
+
+    const litCount = Math.floor(progress * wordEls.length);
+
+    wordEls.forEach((w, i) => {
+      w.classList.toggle('lit', i < litCount);
+    });
+  }
+
+  window.addEventListener('scroll', updateHighlight, { passive: true });
+  updateHighlight();
+})();
+</script>
+</body>
+</html>

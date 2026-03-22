@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포트폴리오 갤러리 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0f0f11;
+  color: #e4e4e7;
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Background ── */
+.bg-mesh {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+.bg-mesh::before {
+  content: ''; position: absolute;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(99,102,241,0.08), transparent 70%);
+  top: -200px; right: -200px;
+}
+.bg-mesh::after {
+  content: ''; position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(139,92,246,0.06), transparent 70%);
+  bottom: -150px; left: -150px;
+}
+
+/* ── Header ── */
+.header {
+  position: relative; z-index: 1;
+  text-align: center;
+  padding: 72px 24px 16px;
+}
+.header h1 {
+  font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #e4e4e7 30%, #a1a1aa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+.header p {
+  font-size: 1.05rem; color: #71717a; max-width: 460px;
+  margin: 0 auto; line-height: 1.6;
+}
+
+/* ── Filter Tabs ── */
+.filters {
+  position: relative; z-index: 1;
+  display: flex; justify-content: center; gap: 6px;
+  padding: 28px 24px 40px; flex-wrap: wrap;
+}
+.filter-btn {
+  background: transparent; border: 1px solid #27272a;
+  color: #71717a; padding: 8px 20px; border-radius: 10px;
+  font-size: 0.88rem; font-weight: 500; cursor: pointer;
+  transition: all 0.3s; font-family: inherit;
+}
+.filter-btn:hover { border-color: #3f3f46; color: #a1a1aa; }
+.filter-btn.active {
+  background: #fafafa; color: #0f0f11; border-color: #fafafa;
+  font-weight: 600;
+}
+
+/* ── Grid ── */
+.grid {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 24px 80px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* ── Card ── */
+.card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #18181b;
+  border: 1px solid #27272a;
+  cursor: pointer;
+  position: relative;
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transition: opacity 0.5s ease, transform 0.5s ease,
+              box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.card.visible {
+  opacity: 1; transform: translateY(0) scale(1);
+}
+.card.hiding {
+  opacity: 0; transform: translateY(12px) scale(0.95);
+  transition-duration: 0.25s;
+}
+.card:hover {
+  border-color: #3f3f46;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+}
+
+/* ── Image Area (CSS Art) ── */
+.card-img {
+  width: 100%; aspect-ratio: 4/3;
+  position: relative; overflow: hidden;
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.card:hover .card-img { transform: scale(1.05); }
+
+/* Tall cards */
+.card.tall .card-img { aspect-ratio: 3/4; }
+.card.wide .card-img { aspect-ratio: 16/9; }
+
+/* Gradient scenes */
+.scene-1 { background: linear-gradient(135deg, #1e1b4b, #312e81, #4338ca); }
+.scene-1::before { content:''; position:absolute; bottom:0; left:0; right:0; height:40%; background: linear-gradient(to top, rgba(15,15,17,0.6), transparent); }
+.scene-1::after { content:''; position:absolute; top:20%; right:15%; width:80px; height:80px; border-radius:50%; background:radial-gradient(circle, #818cf8 0%, transparent 70%); filter:blur(8px); }
+
+.scene-2 { background: linear-gradient(160deg, #0c4a6e, #0369a1, #0ea5e9); }
+.scene-2::before { content:''; position:absolute; top:0; left:0; right:0; height:100%; background: repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(255,255,255,0.03) 30px, rgba(255,255,255,0.03) 31px); }
+
+.scene-3 { background: linear-gradient(135deg, #1c1917, #292524, #44403c); }
+.scene-3::before { content:''; position:absolute; inset:20px; border:1px solid rgba(214,211,209,0.15); border-radius:8px; }
+.scene-3::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:60px; height:60px; border:2px solid rgba(214,211,209,0.2); border-radius:50%; }
+
+.scene-4 { background: linear-gradient(135deg, #4a1942, #831843, #be185d); }
+.scene-4::before { content:''; position:absolute; top:10%; left:10%; width:120px; height:120px; background: radial-gradient(circle, rgba(251,113,133,0.3), transparent 70%); border-radius:50%; }
+
+.scene-5 { background: linear-gradient(135deg, #064e3b, #047857, #10b981); }
+.scene-5::before { content:''; position:absolute; bottom:0; left:0; right:0; height:50%; background:linear-gradient(to top, rgba(15,15,17,0.5), transparent); }
+.scene-5::after { content:''; position:absolute; top:30%; left:20%; width:3px; height:40%; background:rgba(52,211,153,0.3); transform:rotate(15deg); }
+
+.scene-6 { background: linear-gradient(135deg, #7c2d12, #c2410c, #f97316); }
+.scene-6::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.1), transparent 60%); }
+
+.scene-7 { background: linear-gradient(135deg, #1e1b4b, #5b21b6, #7c3aed, #a78bfa); }
+.scene-7::before { content:''; position:absolute; top:0; left:0; width:100%; height:100%; background:linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.05) 60%, transparent 60%); }
+
+.scene-8 { background: linear-gradient(135deg, #18181b, #27272a); }
+.scene-8::before { content:''; position:absolute; inset:0; background: repeating-conic-gradient(rgba(255,255,255,0.02) 0% 25%, transparent 0% 50%) 0 0/40px 40px; }
+.scene-8::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:100px; height:100px; background:linear-gradient(135deg, #6366f1, #8b5cf6); border-radius:20px; opacity:0.5; filter:blur(1px); }
+
+/* ── Hover Overlay ── */
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(15,15,17,0.95) 0%, rgba(15,15,17,0.4) 50%, transparent 100%);
+  display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 24px;
+  opacity: 0; transition: opacity 0.35s;
+}
+.card:hover .card-overlay { opacity: 1; }
+.overlay-title {
+  font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;
+  transform: translateY(8px); transition: transform 0.35s;
+}
+.card:hover .overlay-title { transform: translateY(0); }
+.overlay-cat {
+  font-size: 0.8rem; color: #a1a1aa; margin-bottom: 12px;
+  transform: translateY(8px); transition: transform 0.35s 0.05s;
+}
+.card:hover .overlay-cat { transform: translateY(0); }
+.overlay-link {
+  font-size: 0.85rem; color: #818cf8; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+  transform: translateY(8px); transition: transform 0.35s 0.1s;
+}
+.card:hover .overlay-link { transform: translateY(0); }
+.overlay-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* ── Card Info ── */
+.card-info {
+  padding: 16px 20px 20px;
+}
+.card-info h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+.card-info span { font-size: 0.8rem; color: #52525b; }
+
+/* ── Lightbox ── */
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.lightbox.open { opacity: 1; pointer-events: auto; }
+
+.lb-content {
+  width: 90%; max-width: 720px;
+  background: #18181b; border: 1px solid #27272a;
+  border-radius: 20px; overflow: hidden;
+  transform: scale(0.92) translateY(20px);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lightbox.open .lb-content {
+  transform: scale(1) translateY(0);
+}
+
+.lb-img { width: 100%; aspect-ratio: 16/9; }
+.lb-body { padding: 28px 32px 32px; }
+.lb-body h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+.lb-body .lb-cat { font-size: 0.85rem; color: #6366f1; font-weight: 500; margin-bottom: 16px; }
+.lb-body p { font-size: 0.92rem; color: #a1a1aa; line-height: 1.7; margin-bottom: 24px; }
+.lb-close {
+  position: absolute; top: 20px; right: 20px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+  color: #e4e4e7; font-size: 1.2rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.lb-close:hover { background: rgba(255,255,255,0.15); }
+.lb-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.lb-tag {
+  padding: 5px 12px; border-radius: 8px;
+  background: #27272a; color: #a1a1aa;
+  font-size: 0.78rem; font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .header h1 { font-size: 1.8rem; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<header class="header">
+  <h1>포트폴리오</h1>
+  <p>다양한 프로젝트를 통해 쌓아온 디자인과 개발 경험을 확인하세요.</p>
+</header>
+
+<nav class="filters" id="filters">
+  <button class="filter-btn active" data-filter="all">전체</button>
+  <button class="filter-btn" data-filter="web">웹사이트</button>
+  <button class="filter-btn" data-filter="app">앱</button>
+  <button class="filter-btn" data-filter="brand">브랜딩</button>
+  <button class="filter-btn" data-filter="motion">모션</button>
+</nav>
+
+<div class="grid" id="grid"></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">&times;</button>
+  <div class="lb-content">
+    <div class="lb-img" id="lbImg"></div>
+    <div class="lb-body">
+      <h2 id="lbTitle"></h2>
+      <div class="lb-cat" id="lbCat"></div>
+      <p id="lbDesc"></p>
+      <div class="lb-tags" id="lbTags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const projects = [
+  { title: '클라우드 대시보드', cat: 'web', catLabel: '웹사이트', scene: 'scene-1',
+    desc: 'SaaS 기업을 위한 실시간 데이터 분석 대시보드. 반응형 레이아웃과 다크 모드를 지원합니다.',
+    tags: ['React', 'TypeScript', 'D3.js'], tall: false },
+  { title: '헬스케어 모바일 앱', cat: 'app', catLabel: '앱', scene: 'scene-2',
+    desc: '개인 건강 데이터를 추적하고 시각화하는 크로스 플랫폼 모바일 애플리케이션.',
+    tags: ['Flutter', 'Firebase', 'Health API'], tall: true },
+  { title: '미니멀 브랜드 아이덴티티', cat: 'brand', catLabel: '브랜딩', scene: 'scene-3',
+    desc: '프리미엄 라이프스타일 브랜드를 위한 미니멀한 브랜드 아이덴티티 시스템.',
+    tags: ['로고', '타이포그래피', '컬러 시스템'], tall: false },
+  { title: '인터랙티브 모션 랜딩', cat: 'motion', catLabel: '모션', scene: 'scene-4',
+    desc: '스크롤 기반 인터랙티브 애니메이션이 적용된 제품 랜딩 페이지.',
+    tags: ['GSAP', 'Three.js', 'WebGL'], tall: false },
+  { title: '이커머스 리디자인', cat: 'web', catLabel: '웹사이트', scene: 'scene-5',
+    desc: '전환율 향상을 목표로 한 대규모 이커머스 플랫폼 UX 리디자인.',
+    tags: ['Next.js', 'Stripe', 'Figma'], tall: false },
+  { title: '푸드 딜리버리 앱', cat: 'app', catLabel: '앱', scene: 'scene-6',
+    desc: '실시간 주문 추적과 맞춤 추천 기능을 갖춘 배달 플랫폼.',
+    tags: ['React Native', 'Node.js', 'Maps'], tall: true },
+  { title: '로딩 애니메이션 시스템', cat: 'motion', catLabel: '모션', scene: 'scene-7',
+    desc: '다양한 상태를 표현하는 마이크로 인터랙션 로딩 애니메이션 컬렉션.',
+    tags: ['Lottie', 'After Effects', 'CSS'], tall: false },
+  { title: '테크 스타트업 브랜딩', cat: 'brand', catLabel: '브랜딩', scene: 'scene-8',
+    desc: 'AI 스타트업을 위한 현대적이고 기술적인 브랜드 가이드라인.',
+    tags: ['브랜드 가이드', 'UI Kit', '아이콘'], tall: false },
+];
+
+const grid = document.getElementById('grid');
+const lightbox = document.getElementById('lightbox');
+const filterBtns = document.querySelectorAll('.filter-btn');
+let currentFilter = 'all';
+
+function buildCards(filter, animate = true) {
+  const visible = projects.filter(p => filter === 'all' || p.cat === filter);
+
+  // First hide existing
+  const existing = grid.querySelectorAll('.card');
+  existing.forEach(c => c.classList.add('hiding'));
+
+  const doRender = () => {
+    grid.innerHTML = '';
+    visible.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = `card${p.tall ? ' tall' : ''}`;
+      card.innerHTML = `
+        <div class="card-img ${p.scene}"></div>
+        <div class="card-overlay">
+          <div class="overlay-title">${p.title}</div>
+          <div class="overlay-cat">${p.catLabel}</div>
+          <div class="overlay-link">자세히 보기 <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="card-info">
+          <h3>${p.title}</h3>
+          <span>${p.catLabel}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => openLightbox(p));
+      grid.appendChild(card);
+
+      if (animate) {
+        setTimeout(() => card.classList.add('visible'), 60 + i * 80);
+      } else {
+        card.classList.add('visible');
+      }
+    });
+  };
+
+  if (existing.length > 0 && animate) {
+    setTimeout(doRender, 250);
+  } else {
+    doRender();
+  }
+}
+
+// Filter buttons
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.filter === currentFilter) return;
+    currentFilter = btn.dataset.filter;
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildCards(currentFilter);
+  });
+});
+
+// Lightbox
+function openLightbox(p) {
+  document.getElementById('lbImg').className = 'lb-img ' + p.scene;
+  document.getElementById('lbTitle').textContent = p.title;
+  document.getElementById('lbCat').textContent = p.catLabel;
+  document.getElementById('lbDesc').textContent = p.desc;
+  const tagsEl = document.getElementById('lbTags');
+  tagsEl.innerHTML = p.tags.map(t => `<span class="lb-tag">${t}</span>`).join('');
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+// Init
+buildCards('all');
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bottom Sheet</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  h1 {
+    font-size: 2rem; margin-bottom: 12px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 40px; font-size: 0.95rem; }
+  .open-btn {
+    padding: 16px 40px; border: 1px solid rgba(99,102,241,0.4);
+    border-radius: 12px; background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+    color: #fff; font-size: 1rem; font-family: inherit; cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .open-btn:hover { background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.35)); transform: scale(1.03); }
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    opacity: 0; visibility: hidden; transition: all 0.3s ease; z-index: 100;
+  }
+  .backdrop.active { opacity: 1; visibility: visible; }
+  .sheet {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #18181b; border-top-left-radius: 20px; border-top-right-radius: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200; max-height: 85vh; touch-action: none;
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.4);
+  }
+  .sheet.active { transform: translateY(0); }
+  .sheet.half { transform: translateY(50%); }
+  .sheet.dragging { transition: none; }
+  .drag-handle {
+    display: flex; justify-content: center; padding: 12px 0 8px; cursor: grab;
+  }
+  .drag-handle::after {
+    content: ''; width: 40px; height: 4px; background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+  }
+  .sheet-header { padding: 8px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .sheet-header h2 { font-size: 1.15rem; color: #a5b4fc; }
+  .sheet-header p { font-size: 0.82rem; color: #666; margin-top: 4px; }
+  .sheet-body { padding: 16px 24px 40px; overflow-y: auto; max-height: 60vh; }
+  .sheet-item {
+    padding: 16px; border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; margin-bottom: 10px; background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; gap: 14px; transition: background 0.2s;
+  }
+  .sheet-item:hover { background: rgba(255,255,255,0.05); }
+  .sheet-item .icon { font-size: 24px; }
+  .sheet-item-text .title { font-size: 0.92rem; color: #e0e0e0; margin-bottom: 2px; }
+  .sheet-item-text .sub { font-size: 0.8rem; color: #666; }
+  .snap-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .snap-btn {
+    flex: 1; padding: 10px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; background: rgba(255,255,255,0.04);
+    color: #aaa; font-size: 0.82rem; font-family: inherit; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .snap-btn:hover { background: rgba(99,102,241,0.15); color: #fff; border-color: rgba(99,102,241,0.3); }
+</style>
+</head>
+<body>
+  <h1>Bottom Sheet</h1>
+  <p class="hint">버튼을 클릭하고 드래그 핸들을 잡아 끌어보세요</p>
+  <button class="open-btn" id="openBtn">시트 열기 ↑</button>
+
+  <div class="backdrop" id="backdrop"></div>
+  <div class="sheet" id="sheet">
+    <div class="drag-handle" id="dragHandle"></div>
+    <div class="sheet-header">
+      <h2>공유하기</h2>
+      <p>드래그 핸들을 잡아 위아래로 끌어보세요</p>
+    </div>
+    <div class="sheet-body">
+      <div class="sheet-item"><span class="icon">💬</span><div class="sheet-item-text"><div class="title">메시지</div><div class="sub">문자 메시지로 공유</div></div></div>
+      <div class="sheet-item"><span class="icon">📧</span><div class="sheet-item-text"><div class="title">이메일</div><div class="sub">이메일로 전송</div></div></div>
+      <div class="sheet-item"><span class="icon">🔗</span><div class="sheet-item-text"><div class="title">링크 복사</div><div class="sub">클립보드에 복사</div></div></div>
+      <div class="sheet-item"><span class="icon">📱</span><div class="sheet-item-text"><div class="title">QR 코드</div><div class="sub">QR 코드 생성</div></div></div>
+      <div class="sheet-item"><span class="icon">🐦</span><div class="sheet-item-text"><div class="title">트위터</div><div class="sub">트위터에 공유</div></div></div>
+      <div class="snap-btns">
+        <button class="snap-btn" onclick="snapTo('half')">절반 열기</button>
+        <button class="snap-btn" onclick="snapTo('full')">전체 열기</button>
+        <button class="snap-btn" onclick="closeSheet()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  var openBtn = document.getElementById('openBtn');
+  var backdrop = document.getElementById('backdrop');
+  var sheet = document.getElementById('sheet');
+  var dragHandle = document.getElementById('dragHandle');
+  var startY = 0, currentY = 0, isDragging = false;
+  var sheetHeight = 0;
+
+  function openSheet() {
+    backdrop.classList.add('active');
+    sheet.classList.remove('half');
+    sheet.classList.add('active');
+    sheet.style.transform = '';
+  }
+  function closeSheet() {
+    backdrop.classList.remove('active');
+    sheet.classList.remove('active', 'half');
+    sheet.style.transform = '';
+  }
+  window.closeSheet = closeSheet;
+  window.snapTo = function(pos) {
+    sheet.classList.remove('dragging');
+    sheet.style.transform = '';
+    if (pos === 'half') { sheet.classList.remove('active'); sheet.classList.add('active', 'half'); }
+    else if (pos === 'full') { sheet.classList.remove('half'); sheet.classList.add('active'); }
+  };
+
+  openBtn.addEventListener('click', openSheet);
+  backdrop.addEventListener('click', closeSheet);
+
+  dragHandle.addEventListener('mousedown', startDrag);
+  dragHandle.addEventListener('touchstart', startDrag, { passive: false });
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('touchmove', onDrag, { passive: false });
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchend', endDrag);
+
+  function getY(e) { return e.touches ? e.touches[0].clientY : e.clientY; }
+
+  function startDrag(e) {
+    isDragging = true;
+    startY = getY(e);
+    sheetHeight = sheet.getBoundingClientRect().height;
+    sheet.classList.add('dragging');
+    e.preventDefault();
+  }
+  function onDrag(e) {
+    if (!isDragging) return;
+    var dy = getY(e) - startY;
+    if (dy < 0) dy = dy * 0.3;
+    sheet.style.transform = 'translateY(' + dy + 'px)';
+    e.preventDefault();
+  }
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    sheet.classList.remove('dragging');
+    var rect = sheet.getBoundingClientRect();
+    var dragDist = rect.top - (window.innerHeight - sheetHeight);
+    if (dragDist > sheetHeight * 0.4) { closeSheet(); }
+    else if (dragDist > sheetHeight * 0.15) { window.snapTo('half'); }
+    else { sheet.style.transform = ''; }
+  }
+})();
+</script>
+</body>
+</html>

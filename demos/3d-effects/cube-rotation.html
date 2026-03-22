@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Cube Rotation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #f43f5e, #fb923c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 50px; font-size: 0.95rem; }
+  .scene {
+    perspective: 800px;
+    width: 200px;
+    height: 200px;
+  }
+  .cube {
+    width: 200px;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: rotateCube 10s linear infinite;
+  }
+  .face {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    font-weight: 800;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    backface-visibility: visible;
+  }
+  .face-1 {
+    background: rgba(99, 102, 241, 0.85);
+    transform: rotateY(0deg) translateZ(100px);
+  }
+  .face-2 {
+    background: rgba(236, 72, 153, 0.85);
+    transform: rotateY(90deg) translateZ(100px);
+  }
+  .face-3 {
+    background: rgba(20, 184, 166, 0.85);
+    transform: rotateY(180deg) translateZ(100px);
+  }
+  .face-4 {
+    background: rgba(245, 158, 11, 0.85);
+    transform: rotateY(-90deg) translateZ(100px);
+  }
+  .face-5 {
+    background: rgba(34, 197, 94, 0.85);
+    transform: rotateX(90deg) translateZ(100px);
+  }
+  .face-6 {
+    background: rgba(239, 68, 68, 0.85);
+    transform: rotateX(-90deg) translateZ(100px);
+  }
+  @keyframes rotateCube {
+    0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    25%  { transform: rotateX(90deg) rotateY(90deg) rotateZ(0deg); }
+    50%  { transform: rotateX(180deg) rotateY(180deg) rotateZ(90deg); }
+    75%  { transform: rotateX(270deg) rotateY(270deg) rotateZ(180deg); }
+    100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+  }
+  .shadow {
+    width: 200px;
+    height: 20px;
+    margin-top: 80px;
+    background: radial-gradient(ellipse, rgba(99,102,241,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: shadowPulse 10s linear infinite;
+  }
+  @keyframes shadowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    25% { transform: scale(1.3); opacity: 0.3; }
+    50% { transform: scale(1); opacity: 0.6; }
+    75% { transform: scale(1.3); opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+  <h1>3D Cube Rotation</h1>
+  <p class="hint">자동으로 회전합니다</p>
+  <div class="scene">
+    <div class="cube">
+      <div class="face face-1">1</div>
+      <div class="face face-2">2</div>
+      <div class="face face-3">3</div>
+      <div class="face face-4">4</div>
+      <div class="face face-5">5</div>
+      <div class="face face-6">6</div>
+    </div>
+  </div>
+  <div class="shadow"></div>
+</body>
+</html>

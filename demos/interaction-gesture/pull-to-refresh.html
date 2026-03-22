@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pull to Refresh - 당겨서 새로고침</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 1.2rem; }
+  .phone-frame {
+    width: 340px;
+    height: 500px;
+    border-radius: 24px;
+    border: 2px solid #2a2a30;
+    overflow: hidden;
+    position: relative;
+    background: #16161a;
+  }
+  .spinner-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-60px);
+    transition: transform 0.3s ease;
+    z-index: 5;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #333;
+    border-top-color: #6c5ce7;
+    border-radius: 50%;
+    transition: transform 0.1s linear;
+  }
+  .spinner.spinning {
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scroll-area {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    touch-action: pan-y;
+    transition: transform 0.3s ease;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+  .list-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid #222;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .list-item .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .list-item .text { flex: 1; }
+  .list-item .name { font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
+  .list-item .desc { font-size: 0.78rem; color: #777; }
+  .list-item .time { font-size: 0.72rem; color: #555; }
+  .refreshing-text {
+    text-align: center;
+    padding: 8px;
+    font-size: 0.75rem;
+    color: #6c5ce7;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .refreshing-text.show { opacity: 1; }
+</style>
+</head>
+<body>
+<h1>당겨서 새로고침</h1>
+<p class="hint">목록을 아래로 당겨보세요</p>
+<div class="phone-frame">
+  <div class="spinner-area" id="spinnerArea">
+    <div class="spinner" id="spinner"></div>
+  </div>
+  <div class="refreshing-text" id="refreshText">새로고침 중...</div>
+  <div class="scroll-area" id="scrollArea"></div>
+</div>
+<script>
+(function() {
+  const scrollArea = document.getElementById('scrollArea');
+  const spinnerArea = document.getElementById('spinnerArea');
+  const spinner = document.getElementById('spinner');
+  const refreshText = document.getElementById('refreshText');
+
+  const colors = ['#6c5ce7','#00b894','#e17055','#0984e3','#fdcb6e','#e84393','#00cec9','#fd79a8'];
+  const names = ['김민수','이지현','박서준','정하늘','최유진','한소희','윤도현','강민아','서연우','오태양'];
+  const descs = ['새로운 프로젝트를 시작했습니다','회의 일정을 확인해주세요','코드 리뷰 요청이 있습니다','배포가 완료되었습니다','버그 리포트가 접수되었습니다','디자인 시안을 공유합니다','테스트 결과를 확인하세요','문서 업데이트가 필요합니다'];
+
+  function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function randomTime() {
+    const m = Math.floor(Math.random() * 59) + 1;
+    return m < 60 ? `${m}분 전` : '방금';
+  }
+
+  function generateItems(count) {
+    const items = [];
+    for (let i = 0; i < count; i++) {
+      items.push({
+        name: randomItem(names),
+        desc: randomItem(descs),
+        time: randomTime(),
+        color: randomItem(colors),
+      });
+    }
+    return items;
+  }
+
+  function renderList(items, animate) {
+    scrollArea.innerHTML = '';
+    items.forEach((item, i) => {
+      const el = document.createElement('div');
+      el.className = 'list-item';
+      if (animate) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(12px)';
+      }
+      el.innerHTML = `
+        <div class="avatar" style="background:${item.color}"></div>
+        <div class="text">
+          <div class="name">${item.name}</div>
+          <div class="desc">${item.desc}</div>
+        </div>
+        <div class="time">${item.time}</div>
+      `;
+      scrollArea.appendChild(el);
+      if (animate) {
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, 60 * i);
+      }
+    });
+  }
+
+  renderList(generateItems(12), false);
+
+  let startY = 0, pullDist = 0, isPulling = false, isRefreshing = false;
+  const THRESHOLD = 70;
+  const MAX_PULL = 120;
+
+  scrollArea.addEventListener('pointerdown', (e) => {
+    if (isRefreshing) return;
+    if (scrollArea.scrollTop <= 0) {
+      isPulling = true;
+      startY = e.clientY;
+      scrollArea.style.transition = 'none';
+      spinnerArea.style.transition = 'none';
+    }
+  });
+
+  scrollArea.addEventListener('pointermove', (e) => {
+    if (!isPulling || isRefreshing) return;
+    pullDist = Math.max(0, Math.min(MAX_PULL, (e.clientY - startY) * 0.5));
+    if (pullDist > 0) {
+      scrollArea.style.transform = `translateY(${pullDist}px)`;
+      spinnerArea.style.transform = `translateY(${pullDist - 60}px)`;
+      spinner.style.transform = `rotate(${pullDist * 3}deg)`;
+    }
+  });
+
+  scrollArea.addEventListener('pointerup', () => {
+    if (!isPulling) return;
+    isPulling = false;
+    scrollArea.style.transition = 'transform 0.35s cubic-bezier(.4,0,.2,1)';
+    spinnerArea.style.transition = 'transform 0.35s cubic-bezier(.4,0,.2,1)';
+
+    if (pullDist >= THRESHOLD && !isRefreshing) {
+      isRefreshing = true;
+      scrollArea.style.transform = 'translateY(60px)';
+      spinnerArea.style.transform = 'translateY(0)';
+      spinner.classList.add('spinning');
+      refreshText.classList.add('show');
+
+      setTimeout(() => {
+        renderList(generateItems(12), true);
+        scrollArea.style.transform = 'translateY(0)';
+        spinnerArea.style.transform = 'translateY(-60px)';
+        spinner.classList.remove('spinning');
+        refreshText.classList.remove('show');
+        isRefreshing = false;
+        pullDist = 0;
+      }, 1200);
+    } else {
+      scrollArea.style.transform = 'translateY(0)';
+      spinnerArea.style.transform = 'translateY(-60px)';
+      pullDist = 0;
+    }
+  });
+})();
+</script>
+</body>
+</html>

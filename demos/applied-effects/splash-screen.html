@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스플래시 스크린 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #0f0f11; color: #e8e8ec; overflow: hidden; height: 100vh; width: 100vw; }
+
+/* ── Particle Canvas ── */
+#particles { position: fixed; inset: 0; z-index: 0; }
+
+/* ── Splash Overlay ── */
+.splash {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #0f0f11;
+  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+  clip-path: circle(150% at 50% 50%);
+}
+.splash.reveal {
+  clip-path: circle(0% at 50% 50%);
+}
+
+/* ── SVG Logo ── */
+.logo-wrap { position: relative; width: 160px; height: 160px; margin-bottom: 48px; }
+.logo-svg { width: 100%; height: 100%; }
+.logo-svg .draw {
+  fill: none; stroke: url(#logoGrad); stroke-width: 2;
+  stroke-dasharray: 800; stroke-dashoffset: 800;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.splash.phase1 .logo-svg .draw {
+  animation: drawIn 2.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes drawIn {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Logo fill */
+.logo-svg .fill-shape {
+  fill: url(#logoFillGrad); opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.splash.phase2 .logo-svg .fill-shape { opacity: 1; }
+.splash.phase2 .logo-svg .draw { stroke-dashoffset: 0; }
+
+/* Logo glow */
+.logo-glow {
+  position: absolute; inset: -30px;
+  background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.8s ease;
+  border-radius: 50%;
+}
+.splash.phase2 .logo-glow { opacity: 1; }
+
+/* ── Progress Bar ── */
+.progress-wrap {
+  width: 240px; height: 3px; border-radius: 4px;
+  background: rgba(255,255,255,0.08); overflow: hidden;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.splash.phase2 .progress-wrap { opacity: 1; }
+.progress-bar {
+  width: 0; height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+}
+.splash.phase2 .progress-bar {
+  animation: fillBar 1.2s 0.2s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes fillBar {
+  to { width: 100%; }
+}
+
+/* ── Brand Text ── */
+.brand-text {
+  margin-top: 24px; font-size: 14px; letter-spacing: 6px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.splash.phase1 .brand-text { opacity: 1; }
+.splash.phase2 .brand-text { opacity: 1; color: rgba(255,255,255,0.5); }
+
+/* ── Welcome Page ── */
+.welcome {
+  position: fixed; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #0f0f11;
+}
+.welcome-content {
+  text-align: center; opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease 0.6s, transform 0.8s cubic-bezier(0.33, 1, 0.68, 1) 0.6s;
+}
+.welcome.active .welcome-content {
+  opacity: 1; transform: translateY(0);
+}
+.welcome h1 {
+  font-size: clamp(40px, 8vw, 72px); font-weight: 700;
+  background: linear-gradient(135deg, #e8e8ec, #a855f7, #6366f1);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 12px;
+}
+.welcome .subtitle {
+  font-size: 18px; color: rgba(255,255,255,0.45);
+  margin-bottom: 48px; letter-spacing: 1px;
+}
+
+/* Glassmorphism Card */
+.glass-card {
+  width: min(520px, 90vw); padding: 40px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.8s ease 1s, transform 0.8s ease 1s;
+}
+.welcome.active .glass-card { opacity: 1; transform: translateY(0); }
+.glass-card-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.glass-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.glass-dot:nth-child(1) { background: #ef4444; }
+.glass-dot:nth-child(2) { background: #eab308; }
+.glass-dot:nth-child(3) { background: #22c55e; }
+.glass-card-body {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.glass-line {
+  height: 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.06);
+  opacity: 0; transform: translateX(-10px);
+}
+.welcome.active .glass-line {
+  animation: staggerLine 0.5s ease forwards;
+}
+.welcome.active .glass-line:nth-child(1) { animation-delay: 1.2s; width: 70%; }
+.welcome.active .glass-line:nth-child(2) { animation-delay: 1.35s; width: 100%; }
+.welcome.active .glass-line:nth-child(3) { animation-delay: 1.5s; width: 85%; }
+.welcome.active .glass-line:nth-child(4) { animation-delay: 1.65s; width: 50%; }
+.welcome.active .glass-line:nth-child(5) { animation-delay: 1.8s; width: 92%; }
+@keyframes staggerLine {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Replay indicator */
+.replay-hint {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 20; font-size: 13px; color: rgba(255,255,255,0.2);
+  opacity: 0; transition: opacity 0.5s ease;
+}
+.replay-hint.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="welcome" id="welcome">
+  <div class="welcome-content">
+    <h1>환영합니다</h1>
+    <p class="subtitle">당신의 새로운 경험이 시작됩니다</p>
+    <div class="glass-card">
+      <div class="glass-card-header">
+        <div class="glass-dot"></div><div class="glass-dot"></div><div class="glass-dot"></div>
+      </div>
+      <div class="glass-card-body">
+        <div class="glass-line"></div>
+        <div class="glass-line"></div>
+        <div class="glass-line"></div>
+        <div class="glass-line"></div>
+        <div class="glass-line"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="splash" id="splash">
+  <div class="logo-glow"></div>
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 160 160">
+      <defs>
+        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6366f1"/>
+          <stop offset="50%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <linearGradient id="logoFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6366f1" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0.15"/>
+        </linearGradient>
+      </defs>
+      <!-- Geometric hexagon logo -->
+      <polygon class="fill-shape" points="80,10 143,40 143,100 80,130 17,100 17,40"/>
+      <polygon class="draw" points="80,10 143,40 143,100 80,130 17,100 17,40"/>
+      <!-- Inner diamond -->
+      <polygon class="fill-shape" points="80,35 115,60 115,95 80,120 45,95 45,60"/>
+      <polygon class="draw" points="80,35 115,60 115,95 80,120 45,95 45,60"/>
+      <!-- Center dot lines -->
+      <line class="draw" x1="80" y1="55" x2="80" y2="105"/>
+      <line class="draw" x1="55" y1="80" x2="105" y2="80"/>
+      <!-- Accent corners -->
+      <polyline class="draw" points="80,10 80,35"/>
+      <polyline class="draw" points="143,40 115,60"/>
+      <polyline class="draw" points="143,100 115,95"/>
+      <polyline class="draw" points="80,130 80,120"/>
+      <polyline class="draw" points="17,100 45,95"/>
+      <polyline class="draw" points="17,40 45,60"/>
+    </svg>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"></div>
+  </div>
+  <div class="brand-text">디자인 스튜디오</div>
+</div>
+
+<div class="replay-hint" id="replayHint">자동 재생 중...</div>
+
+<script>
+/* ── Particles ── */
+const cvs = document.getElementById('particles');
+const ctx = cvs.getContext('2d');
+let W, H;
+function resize() { W = cvs.width = innerWidth; H = cvs.height = innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3 - 0.15;
+    this.alpha = Math.random() * 0.3 + 0.05;
+    this.hue = Math.random() > 0.5 ? 245 : 280;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < -10 || this.x > W + 10 || this.y < -10 || this.y > H + 10) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${this.hue},80%,70%,${this.alpha})`;
+    ctx.fill();
+  }
+}
+const particles = Array.from({ length: 80 }, () => new Particle());
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ── Splash Sequence ── */
+const splash = document.getElementById('splash');
+const welcome = document.getElementById('welcome');
+const replayHint = document.getElementById('replayHint');
+
+function runSequence() {
+  // Reset states
+  splash.className = 'splash';
+  splash.style.clipPath = '';
+  welcome.classList.remove('active');
+  replayHint.classList.remove('show');
+  // Reset animations by forcing reflow
+  void splash.offsetWidth;
+
+  // Phase 1: Logo draw + particles
+  splash.classList.add('phase1');
+
+  // Phase 2: Logo fill + progress bar
+  setTimeout(() => {
+    splash.classList.remove('phase1');
+    splash.classList.add('phase2');
+  }, 2800);
+
+  // Phase 3: Circle reveal
+  setTimeout(() => {
+    splash.classList.add('reveal');
+    setTimeout(() => welcome.classList.add('active'), 400);
+  }, 4400);
+
+  // Show replay hint and schedule restart
+  setTimeout(() => {
+    replayHint.classList.add('show');
+    setTimeout(runSequence, 3000);
+  }, 6500);
+}
+
+runSequence();
+</script>
+</body>
+</html>

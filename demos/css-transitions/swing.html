@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swing</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { margin-bottom: 30px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .mount {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bar {
+    width: 200px;
+    height: 6px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+    border-radius: 3px;
+  }
+  .chain-container {
+    transform-origin: top center;
+    animation: swing 3s ease-in-out infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .chain {
+    width: 2px;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(255,255,255,0.15));
+  }
+  .sign {
+    width: 220px;
+    padding: 30px 20px;
+    background: linear-gradient(145deg, #1e1b4b, #312e81);
+    border: 2px solid #6366f1;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.2);
+    position: relative;
+  }
+  .sign-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #a5b4fc;
+  }
+  .sign-sub {
+    font-size: 0.7rem;
+    margin-top: 8px;
+    opacity: 0.5;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .sign::before,
+  .sign::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 8px;
+    height: 8px;
+    background: #6366f1;
+    border-radius: 50%;
+  }
+  .sign::before { left: 30px; }
+  .sign::after { right: 30px; }
+  .pendulum-section {
+    margin-top: 80px;
+    display: flex;
+    gap: 50px;
+  }
+  .pendulum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pendulum-pivot {
+    width: 12px;
+    height: 12px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+  }
+  .pendulum-arm {
+    transform-origin: top center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pendulum-rod {
+    width: 2px;
+    background: rgba(255,255,255,0.2);
+  }
+  .pendulum-bob {
+    border-radius: 50%;
+  }
+  .p1 .pendulum-arm {
+    animation: pendulumSwing 2s ease-in-out infinite;
+  }
+  .p1 .pendulum-rod { height: 100px; }
+  .p1 .pendulum-bob {
+    width: 36px; height: 36px;
+    background: radial-gradient(circle at 35% 35%, #f97316, #c2410c);
+  }
+  .p2 .pendulum-arm {
+    animation: pendulumSwing 2.8s ease-in-out infinite;
+    animation-delay: 0.4s;
+  }
+  .p2 .pendulum-rod { height: 130px; }
+  .p2 .pendulum-bob {
+    width: 28px; height: 28px;
+    background: radial-gradient(circle at 35% 35%, #22d3ee, #0891b2);
+  }
+  .p3 .pendulum-arm {
+    animation: pendulumSwing 2.3s ease-in-out infinite;
+    animation-delay: 0.8s;
+  }
+  .p3 .pendulum-rod { height: 80px; }
+  .p3 .pendulum-bob {
+    width: 42px; height: 42px;
+    background: radial-gradient(circle at 35% 35%, #fb7185, #be123c);
+  }
+  @keyframes swing {
+    0%, 100% { transform: rotate(0deg); }
+    10% { transform: rotate(14deg); }
+    20% { transform: rotate(-12deg); }
+    30% { transform: rotate(10deg); }
+    40% { transform: rotate(-8deg); }
+    50% { transform: rotate(5deg); }
+    60% { transform: rotate(-3deg); }
+    70% { transform: rotate(2deg); }
+    80% { transform: rotate(-1deg); }
+    90% { transform: rotate(0deg); }
+  }
+  @keyframes pendulumSwing {
+    0%, 100% { transform: rotate(35deg); }
+    50%      { transform: rotate(-35deg); }
+  }
+</style>
+</head>
+<body>
+  <h1>SWING</h1>
+  <div class="mount">
+    <div class="bar"></div>
+    <div class="chain-container">
+      <div class="chain"></div>
+      <div class="sign">
+        <div class="sign-title">OPEN</div>
+        <div class="sign-sub">Welcome</div>
+      </div>
+    </div>
+  </div>
+  <div class="pendulum-section">
+    <div class="pendulum p1">
+      <div class="pendulum-pivot"></div>
+      <div class="pendulum-arm">
+        <div class="pendulum-rod"></div>
+        <div class="pendulum-bob"></div>
+      </div>
+    </div>
+    <div class="pendulum p2">
+      <div class="pendulum-pivot"></div>
+      <div class="pendulum-arm">
+        <div class="pendulum-rod"></div>
+        <div class="pendulum-bob"></div>
+      </div>
+    </div>
+    <div class="pendulum p3">
+      <div class="pendulum-pivot"></div>
+      <div class="pendulum-arm">
+        <div class="pendulum-rod"></div>
+        <div class="pendulum-bob"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

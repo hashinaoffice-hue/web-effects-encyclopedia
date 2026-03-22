@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scroll Reveal Fade</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; min-height: 300vh; padding: 80px 24px; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+  .container { max-width: 600px; margin: 0 auto; padding-top: 60px; }
+  .card { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; padding: 40px 32px; border-radius: 16px; margin-bottom: 40px; }
+  .card.visible { opacity: 1; transform: translateY(0); }
+  .card h3 { font-size: 22px; margin-bottom: 12px; }
+  .card p { font-size: 15px; opacity: 0.8; line-height: 1.6; }
+  .card:nth-child(1)  { background: linear-gradient(135deg, #7c3aed33, #7c3aed11); border: 1px solid #7c3aed44; }
+  .card:nth-child(2)  { background: linear-gradient(135deg, #3b82f633, #3b82f611); border: 1px solid #3b82f644; }
+  .card:nth-child(3)  { background: linear-gradient(135deg, #10b98133, #10b98111); border: 1px solid #10b98144; }
+  .card:nth-child(4)  { background: linear-gradient(135deg, #f59e0b33, #f59e0b11); border: 1px solid #f59e0b44; }
+  .card:nth-child(5)  { background: linear-gradient(135deg, #ef444433, #ef444411); border: 1px solid #ef444444; }
+  .card:nth-child(6)  { background: linear-gradient(135deg, #ec489933, #ec489911); border: 1px solid #ec489944; }
+  .card:nth-child(7)  { background: linear-gradient(135deg, #06b6d433, #06b6d411); border: 1px solid #06b6d444; }
+  .card:nth-child(8)  { background: linear-gradient(135deg, #84cc1633, #84cc1611); border: 1px solid #84cc1644; }
+  .card:nth-child(9)  { background: linear-gradient(135deg, #f9731633, #f9731611); border: 1px solid #f9731644; }
+  .card:nth-child(10) { background: linear-gradient(135deg, #8b5cf633, #8b5cf611); border: 1px solid #8b5cf644; }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+<div class="container">
+  <div class="card"><h3>카드 1</h3><p>스크롤하면 페이드 인 효과로 나타납니다. IntersectionObserver API를 사용합니다.</p></div>
+  <div class="card"><h3>카드 2</h3><p>각 카드는 뷰포트에 진입할 때 opacity가 0에서 1로 변합니다.</p></div>
+  <div class="card"><h3>카드 3</h3><p>CSS transition과 JavaScript를 결합하여 부드러운 애니메이션을 구현합니다.</p></div>
+  <div class="card"><h3>카드 4</h3><p>translateY 값도 함께 변경되어 살짝 위로 올라오는 효과가 있습니다.</p></div>
+  <div class="card"><h3>카드 5</h3><p>각 카드마다 다른 색상의 그라데이션 배경을 가지고 있습니다.</p></div>
+  <div class="card"><h3>카드 6</h3><p>threshold 값을 조절하면 카드가 얼마나 보여야 효과가 시작되는지 바꿀 수 있습니다.</p></div>
+  <div class="card"><h3>카드 7</h3><p>한 번 나타난 카드는 다시 사라지지 않도록 unobserve 처리합니다.</p></div>
+  <div class="card"><h3>카드 8</h3><p>성능을 위해 scroll 이벤트 대신 IntersectionObserver를 사용합니다.</p></div>
+  <div class="card"><h3>카드 9</h3><p>transition duration과 easing을 조절하여 다양한 느낌을 줄 수 있습니다.</p></div>
+  <div class="card"><h3>카드 10</h3><p>마지막 카드입니다. 모든 카드가 성공적으로 나타났습니다!</p></div>
+</div>
+<script>
+(function() {
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.card').forEach(function(card) {
+    observer.observe(card);
+  });
+})();
+</script>
+</body>
+</html>

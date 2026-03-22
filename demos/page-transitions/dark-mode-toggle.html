@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Mode Toggle - 다크 모드 토글</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 1.5rem; }
+
+  .demo-area {
+    width: 380px;
+    height: 440px;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .theme-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 28px;
+    transition: none;
+  }
+
+  .dark-layer {
+    background: #1a1a22;
+    color: #e0e0e0;
+    z-index: 1;
+  }
+
+  .light-layer {
+    background: #f5f5f7;
+    color: #1a1a22;
+    z-index: 2;
+    clip-path: circle(0% at 50% 50%);
+  }
+
+  .light-layer.expanding {
+    animation: expandCircle 0.7s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  .light-layer.collapsing {
+    animation: collapseCircle 0.7s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  .light-layer.full {
+    clip-path: circle(150% at var(--cx) var(--cy));
+  }
+
+  @keyframes expandCircle {
+    from { clip-path: circle(0% at var(--cx) var(--cy)); }
+    to { clip-path: circle(150% at var(--cx) var(--cy)); }
+  }
+  @keyframes collapseCircle {
+    from { clip-path: circle(150% at var(--cx) var(--cy)); }
+    to { clip-path: circle(0% at var(--cx) var(--cy)); }
+  }
+
+  .layer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .layer-title { font-size: 1.1rem; font-weight: 700; }
+
+  .toggle-wrap {
+    width: 56px;
+    height: 30px;
+    border-radius: 15px;
+    cursor: pointer;
+    position: relative;
+    z-index: 10;
+  }
+  .dark-layer .toggle-wrap { background: #333; }
+  .light-layer .toggle-wrap { background: #ddd; }
+
+  .toggle-knob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    transition: left 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  .dark-layer .toggle-knob { left: 3px; background: #6c5ce7; }
+  .light-layer .toggle-knob { left: 29px; background: #f39c12; }
+
+  .card {
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .dark-layer .card { background: #242430; }
+  .light-layer .card { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+  .card-text { font-size: 0.8rem; opacity: 0.6; line-height: 1.5; }
+
+  .bottom-bar {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-around;
+    padding-top: 16px;
+    border-top: 1px solid;
+  }
+  .dark-layer .bottom-bar { border-color: #2a2a34; }
+  .light-layer .bottom-bar { border-color: #e0e0e0; }
+  .bar-item { font-size: 1.3rem; opacity: 0.5; }
+</style>
+</head>
+<body>
+<h1>다크 모드 토글</h1>
+<p class="hint">토글 스위치를 클릭해보세요</p>
+<div class="demo-area" id="demoArea">
+  <div class="theme-layer dark-layer">
+    <div class="layer-header">
+      <div class="layer-title">🌙 다크 모드</div>
+      <div class="toggle-wrap" id="toggleDark">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">프로젝트 현황</div><div class="card-text">3개의 작업이 진행 중입니다.<br>오늘 마감인 항목이 1개 있습니다.</div></div>
+    <div class="card"><div class="card-title">알림</div><div class="card-text">새로운 메시지 2건이 도착했습니다.</div></div>
+    <div class="card"><div class="card-title">일정</div><div class="card-text">오후 3시 팀 미팅이 예정되어 있습니다.</div></div>
+    <div class="bottom-bar"><span class="bar-item">🏠</span><span class="bar-item">🔍</span><span class="bar-item">📊</span><span class="bar-item">👤</span></div>
+  </div>
+
+  <div class="theme-layer light-layer" id="lightLayer">
+    <div class="layer-header">
+      <div class="layer-title">☀️ 라이트 모드</div>
+      <div class="toggle-wrap" id="toggleLight">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">프로젝트 현황</div><div class="card-text">3개의 작업이 진행 중입니다.<br>오늘 마감인 항목이 1개 있습니다.</div></div>
+    <div class="card"><div class="card-title">알림</div><div class="card-text">새로운 메시지 2건이 도착했습니다.</div></div>
+    <div class="card"><div class="card-title">일정</div><div class="card-text">오후 3시 팀 미팅이 예정되어 있습니다.</div></div>
+    <div class="bottom-bar"><span class="bar-item">🏠</span><span class="bar-item">🔍</span><span class="bar-item">📊</span><span class="bar-item">👤</span></div>
+  </div>
+</div>
+<script>
+(function() {
+  const lightLayer = document.getElementById('lightLayer');
+  const toggleDark = document.getElementById('toggleDark');
+  const toggleLight = document.getElementById('toggleLight');
+  let isDark = true;
+  let animating = false;
+
+  function getToggleCenter(el) {
+    const area = document.getElementById('demoArea');
+    const areaRect = area.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2 - areaRect.left,
+      y: rect.top + rect.height / 2 - areaRect.top,
+    };
+  }
+
+  function toggle(fromEl) {
+    if (animating) return;
+    animating = true;
+
+    const pos = getToggleCenter(fromEl);
+    lightLayer.style.setProperty('--cx', pos.x + 'px');
+    lightLayer.style.setProperty('--cy', pos.y + 'px');
+
+    lightLayer.classList.remove('expanding', 'collapsing', 'full');
+
+    if (isDark) {
+      lightLayer.classList.add('expanding');
+      lightLayer.addEventListener('animationend', function handler() {
+        lightLayer.removeEventListener('animationend', handler);
+        lightLayer.classList.remove('expanding');
+        lightLayer.classList.add('full');
+        isDark = false;
+        animating = false;
+      });
+    } else {
+      lightLayer.classList.remove('full');
+      lightLayer.classList.add('collapsing');
+      lightLayer.addEventListener('animationend', function handler() {
+        lightLayer.removeEventListener('animationend', handler);
+        lightLayer.classList.remove('collapsing');
+        isDark = true;
+        animating = false;
+      });
+    }
+  }
+
+  toggleDark.addEventListener('click', () => toggle(toggleDark));
+  toggleLight.addEventListener('click', () => toggle(toggleLight));
+})();
+</script>
+</body>
+</html>

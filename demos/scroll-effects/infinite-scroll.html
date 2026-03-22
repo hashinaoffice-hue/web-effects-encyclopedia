@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Scroll</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+
+  .header {
+    text-align: center;
+    padding: 80px 20px 40px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* Card grid */
+  .card-grid {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: cardFadeIn 0.5s ease-out both;
+  }
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-image {
+    width: 100%;
+    height: 140px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-body {
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: rgba(255,255,255,0.85);
+  }
+  .card-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* Loading indicator */
+  .load-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px;
+  }
+  .load-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .load-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a78bfa;
+    animation: dotPulse 1.2s ease-in-out infinite;
+  }
+  .load-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .load-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  .load-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+  }
+  .item-count {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    backdrop-filter: blur(8px);
+  }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하면 카드가 계속 추가됩니다 ↓</div>
+
+<div class="header">
+  <h1>Infinite Scroll</h1>
+  <p>스크롤하여 더 많은 콘텐츠를 불러오세요</p>
+</div>
+
+<div class="card-grid" id="cardGrid"></div>
+
+<div class="load-more" id="loadMore">
+  <div class="load-dots">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="load-text">불러오는 중...</div>
+</div>
+
+<div class="item-count" id="itemCount">0개 항목</div>
+
+<script>
+(function() {
+  var grid = document.getElementById('cardGrid');
+  var loadMore = document.getElementById('loadMore');
+  var itemCountEl = document.getElementById('itemCount');
+  var itemCount = 0;
+  var loading = false;
+  var batchSize = 6;
+
+  var colors = [
+    ['#1a0533', '#2d1b69', '#7c3aed'],
+    ['#0a2a1a', '#1b694d', '#34d399'],
+    ['#2a0a1a', '#691b4d', '#f472b6'],
+    ['#2a1a0a', '#69431b', '#fbbf24'],
+    ['#0a1a2a', '#1b4369', '#60a5fa'],
+    ['#1a0a2a', '#431b69', '#e879f9'],
+  ];
+
+  var titles = [
+    '디자인 시스템 구축하기',
+    '웹 성능 최적화 전략',
+    '반응형 레이아웃 패턴',
+    '모던 CSS 애니메이션',
+    '접근성 향상 가이드',
+    '컴포넌트 아키텍처',
+    '타이포그래피 원칙',
+    '색상 이론과 활용',
+    '인터랙션 디자인',
+    'UI 패턴 라이브러리',
+    '마이크로 인터랙션',
+    '모션 디자인 원칙',
+  ];
+
+  var descs = [
+    '일관된 사용자 경험을 위한 핵심 요소',
+    '더 빠르고 효율적인 웹사이트를 만드는 방법',
+    '다양한 화면 크기에 대응하는 레이아웃',
+    '부드럽고 자연스러운 전환 효과 구현',
+    '모든 사용자가 이용할 수 있는 웹 만들기',
+    '재사용 가능한 UI 컴포넌트 설계',
+  ];
+
+  function createCard(index) {
+    var colorSet = colors[index % colors.length];
+    var title = titles[index % titles.length];
+    var desc = descs[index % descs.length];
+    var date = '2024.' + ((index % 12) + 1) + '.' + ((index % 28) + 1);
+    var views = Math.floor(Math.random() * 900 + 100);
+
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (index % batchSize) * 0.08 + 's';
+
+    card.innerHTML =
+      '<div class="card-image" style="background: linear-gradient(135deg, ' + colorSet[0] + ', ' + colorSet[1] + ');"></div>' +
+      '<div class="card-body">' +
+        '<div class="card-title">' + title + '</div>' +
+        '<div class="card-desc">' + desc + '</div>' +
+      '</div>' +
+      '<div class="card-meta">' +
+        '<span>' + date + '</span>' +
+        '<span>' + views + '회 조회</span>' +
+      '</div>';
+
+    return card;
+  }
+
+  function loadCards() {
+    if (loading) return;
+    loading = true;
+
+    setTimeout(function() {
+      for (var i = 0; i < batchSize; i++) {
+        grid.appendChild(createCard(itemCount));
+        itemCount++;
+      }
+      itemCountEl.textContent = itemCount + '개 항목';
+      loading = false;
+    }, 600);
+  }
+
+  // Initial load
+  loadCards();
+
+  // IntersectionObserver for infinite scroll
+  var observer = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting && !loading) {
+      loadCards();
+    }
+  }, { rootMargin: '200px' });
+
+  observer.observe(loadMore);
+})();
+</script>
+</body>
+</html>

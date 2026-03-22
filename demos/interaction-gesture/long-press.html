@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Press - 길게 누르기</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 2rem; }
+  .buttons { display: flex; gap: 24px; }
+  .btn-wrap {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn[data-action="like"] { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .btn[data-action="save"] { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  .btn[data-action="share"] { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+  svg.ring {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100px;
+    height: 100px;
+    z-index: 1;
+    transform: rotate(-90deg);
+  }
+  svg.ring circle {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  svg.ring .bg { stroke: #2a2a30; }
+  svg.ring .progress { stroke-dasharray: 283; stroke-dashoffset: 283; }
+  .btn[data-action="like"] ~ svg .progress { stroke: #e74c3c; }
+  .btn[data-action="save"] ~ svg .progress { stroke: #f39c12; }
+  .btn[data-action="share"] ~ svg .progress { stroke: #3498db; }
+
+  .feedback {
+    margin-top: 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 1.5em;
+    transition: opacity 0.3s;
+  }
+  .success-burst {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 120px; height: 120px;
+    margin: -60px 0 0 -60px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 3;
+    animation: burst 0.5s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { transform: scale(0.5); opacity: 0.7; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<h1>길게 누르기</h1>
+<p class="hint">버튼을 1.5초 동안 길게 눌러보세요</p>
+<div class="buttons" id="buttons">
+  <div class="btn-wrap">
+    <button class="btn" data-action="like">❤️</button>
+    <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle class="progress" cx="50" cy="50" r="45"/></svg>
+  </div>
+  <div class="btn-wrap">
+    <button class="btn" data-action="save">⭐</button>
+    <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle class="progress" cx="50" cy="50" r="45"/></svg>
+  </div>
+  <div class="btn-wrap">
+    <button class="btn" data-action="share">🔗</button>
+    <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle class="progress" cx="50" cy="50" r="45"/></svg>
+  </div>
+</div>
+<div class="feedback" id="feedback"></div>
+<script>
+(function() {
+  const DURATION = 1500;
+  const CIRCUMFERENCE = 2 * Math.PI * 45;
+  const feedback = document.getElementById('feedback');
+  const labels = { like: '좋아요 완료! ❤️', save: '저장 완료! ⭐', share: '공유 완료! 🔗' };
+  const burstColors = { like: 'rgba(231,76,60,0.4)', save: 'rgba(243,156,18,0.4)', share: 'rgba(52,152,219,0.4)' };
+
+  document.querySelectorAll('.btn-wrap').forEach((wrap) => {
+    const btn = wrap.querySelector('.btn');
+    const progress = wrap.querySelector('.progress');
+    const action = btn.dataset.action;
+    let timer = null;
+    let startTime = 0;
+    let raf = null;
+
+    function animateProgress() {
+      const elapsed = Date.now() - startTime;
+      const ratio = Math.min(1, elapsed / DURATION);
+      const offset = CIRCUMFERENCE * (1 - ratio);
+      progress.style.strokeDashoffset = offset;
+
+      if (ratio < 1) {
+        raf = requestAnimationFrame(animateProgress);
+      }
+    }
+
+    function startPress(e) {
+      e.preventDefault();
+      startTime = Date.now();
+      progress.style.transition = 'none';
+      progress.style.strokeDasharray = CIRCUMFERENCE;
+      progress.style.strokeDashoffset = CIRCUMFERENCE;
+      raf = requestAnimationFrame(animateProgress);
+
+      timer = setTimeout(() => {
+        cancelAnimationFrame(raf);
+        progress.style.strokeDashoffset = 0;
+
+        const burst = document.createElement('div');
+        burst.className = 'success-burst';
+        burst.style.background = burstColors[action];
+        wrap.appendChild(burst);
+        setTimeout(() => burst.remove(), 500);
+
+        btn.style.transform = 'scale(1.15)';
+        setTimeout(() => { btn.style.transform = 'scale(1)'; }, 200);
+
+        feedback.textContent = labels[action];
+        feedback.style.opacity = '1';
+        setTimeout(() => { feedback.style.opacity = '0'; }, 1500);
+
+        setTimeout(resetProgress, 800);
+      }, DURATION);
+    }
+
+    function endPress() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      cancelAnimationFrame(raf);
+      resetProgress();
+    }
+
+    function resetProgress() {
+      progress.style.transition = 'stroke-dashoffset 0.3s ease';
+      progress.style.strokeDashoffset = CIRCUMFERENCE;
+    }
+
+    btn.addEventListener('pointerdown', startPress);
+    btn.addEventListener('pointerup', endPress);
+    btn.addEventListener('pointerleave', endPress);
+    btn.addEventListener('pointercancel', endPress);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Icon Motion Hover Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .hint { color: #666; font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .cards {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .card {
+    width: 140px;
+    height: 160px;
+    background: #1a1a2e;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    cursor: pointer;
+    transition: background 300ms ease;
+  }
+  .card:hover {
+    background: #222244;
+  }
+  .icon {
+    font-size: 2.8rem;
+    display: inline-block;
+    transition: transform 300ms ease;
+  }
+  .label {
+    font-size: 0.85rem;
+    color: #888;
+  }
+
+  /* Bounce up */
+  .card-bounce:hover .icon {
+    animation: bounce 600ms ease;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-18px); }
+    50% { transform: translateY(-6px); }
+    70% { transform: translateY(-12px); }
+  }
+
+  /* Rotate 360 */
+  .card-rotate:hover .icon {
+    animation: rotate 600ms ease-in-out;
+  }
+  @keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Shake */
+  .card-shake:hover .icon {
+    animation: shake 500ms ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-6px) rotate(-5deg); }
+    30% { transform: translateX(6px) rotate(5deg); }
+    45% { transform: translateX(-4px) rotate(-3deg); }
+    60% { transform: translateX(4px) rotate(3deg); }
+    75% { transform: translateX(-2px) rotate(-1deg); }
+  }
+
+  /* Scale + Glow */
+  .card-glow:hover .icon {
+    animation: scaleGlow 600ms ease;
+  }
+  @keyframes scaleGlow {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.4); filter: brightness(1.6) drop-shadow(0 0 12px rgba(255,200,50,0.8)); }
+    100% { transform: scale(1.1); filter: brightness(1.2) drop-shadow(0 0 6px rgba(255,200,50,0.4)); }
+  }
+</style>
+</head>
+<body>
+  <h1>Icon Motion</h1>
+  <p class="hint">마우스를 올려보세요</p>
+  <div class="cards">
+    <div class="card card-bounce">
+      <span class="icon">🚀</span>
+      <span class="label">Bounce</span>
+    </div>
+    <div class="card card-rotate">
+      <span class="icon">📧</span>
+      <span class="label">Rotate</span>
+    </div>
+    <div class="card card-shake">
+      <span class="icon">⚡</span>
+      <span class="label">Shake</span>
+    </div>
+    <div class="card card-glow">
+      <span class="icon">🎨</span>
+      <span class="label">Scale + Glow</span>
+    </div>
+  </div>
+</body>
+</html>

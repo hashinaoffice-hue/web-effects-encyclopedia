@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Text Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Arial Black', Arial, sans-serif;
+  }
+  .container { text-align: center; }
+  .gradient-text {
+    font-size: clamp(3rem, 12vw, 9rem);
+    font-weight: 900;
+    background: linear-gradient(
+      90deg,
+      #a855f7,
+      #ec4899,
+      #3b82f6,
+      #a855f7,
+      #ec4899,
+      #3b82f6,
+      #a855f7
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-shift 4s linear infinite;
+  }
+  @keyframes gradient-shift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .label {
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin-top: 2rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="gradient-text">그라디언트</div>
+  <div class="label">Gradient Text Effect</div>
+</div>
+</body>
+</html>

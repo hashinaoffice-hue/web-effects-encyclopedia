@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drawing Canvas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+  .toolbar {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; z-index: 10;
+    background: rgba(255,255,255,0.08); padding: 10px 20px;
+    border-radius: 12px; backdrop-filter: blur(10px);
+  }
+  .color-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .color-btn.active { border-color: #fff; transform: scale(1.2); }
+  .width-control {
+    display: flex; align-items: center; gap: 6px; font-size: 0.8rem; opacity: 0.6;
+  }
+  .width-control input {
+    width: 60px; accent-color: #8b5cf6;
+  }
+  .clear-btn {
+    background: rgba(239, 68, 68, 0.3); border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 0.8rem; transition: background 0.2s;
+  }
+  .clear-btn:hover { background: rgba(239, 68, 68, 0.5); }
+  canvas { display: block; cursor: crosshair; }
+  .info {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-family: system-ui, sans-serif; color: #fff; opacity: 0.4;
+    font-size: 0.85rem; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="color-btn active" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+  <button class="color-btn" data-color="#ec4899" style="background:#ec4899"></button>
+  <button class="color-btn" data-color="#10b981" style="background:#10b981"></button>
+  <button class="color-btn" data-color="#f5f5f5" style="background:#f5f5f5"></button>
+  <div class="width-control">
+    <span>굵기</span>
+    <input type="range" id="lineWidth" min="1" max="30" value="4">
+  </div>
+  <button class="clear-btn" id="clearBtn">지우기</button>
+</div>
+<canvas id="c"></canvas>
+<div class="info">마우스 또는 터치로 자유롭게 그림을 그려보세요</div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  ctx.fillStyle = '#0f0f11';
+  ctx.fillRect(0, 0, W, H);
+  ctx.putImageData(imgData, 0, 0);
+}
+W = canvas.width = window.innerWidth;
+H = canvas.height = window.innerHeight;
+ctx.fillStyle = '#0f0f11';
+ctx.fillRect(0, 0, W, H);
+window.addEventListener('resize', resize);
+
+let drawing = false;
+let currentColor = '#8b5cf6';
+let points = [];
+
+const lineWidthInput = document.getElementById('lineWidth');
+const clearBtn = document.getElementById('clearBtn');
+const colorBtns = document.querySelectorAll('.color-btn');
+
+colorBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    colorBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentColor = btn.dataset.color;
+  });
+});
+
+clearBtn.addEventListener('click', () => {
+  ctx.fillStyle = '#0f0f11';
+  ctx.fillRect(0, 0, W, H);
+});
+
+function getPos(e) {
+  if (e.touches) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
+}
+
+function startDraw(e) {
+  e.preventDefault();
+  drawing = true;
+  points = [getPos(e)];
+}
+
+function moveDraw(e) {
+  if (!drawing) return;
+  e.preventDefault();
+  const pos = getPos(e);
+  points.push(pos);
+
+  if (points.length < 3) return;
+
+  ctx.beginPath();
+  ctx.moveTo(points[points.length - 3].x, points[points.length - 3].y);
+
+  const p1 = points[points.length - 2];
+  const p2 = points[points.length - 1];
+  const midX = (p1.x + p2.x) / 2;
+  const midY = (p1.y + p2.y) / 2;
+
+  ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+  ctx.strokeStyle = currentColor;
+  ctx.lineWidth = parseInt(lineWidthInput.value);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+function endDraw() {
+  drawing = false;
+  points = [];
+}
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', moveDraw);
+canvas.addEventListener('mouseup', endDraw);
+canvas.addEventListener('mouseleave', endDraw);
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove', moveDraw, { passive: false });
+canvas.addEventListener('touchend', endDraw);
+</script>
+</body>
+</html>

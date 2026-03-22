@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tooltip</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px;
+  }
+  h1 {
+    font-size: 2rem; margin-bottom: 12px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 30px; font-size: 0.95rem; }
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 60px; padding: 40px;
+  }
+  .tooltip-wrapper { position: relative; display: inline-block; }
+  .tooltip-target {
+    padding: 16px 36px; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; background: rgba(255,255,255,0.05);
+    color: #fff; font-size: 0.95rem; font-family: inherit; cursor: pointer;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .tooltip-target:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.4); }
+  .tooltip {
+    position: absolute; padding: 10px 16px; background: #2a2a30;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    font-size: 0.82rem; color: #d4d4d8; white-space: nowrap;
+    pointer-events: none; opacity: 0; z-index: 100;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .tooltip::after {
+    content: ''; position: absolute; width: 8px; height: 8px;
+    background: #2a2a30; border: 1px solid rgba(255,255,255,0.1);
+    transform: rotate(45deg);
+  }
+  /* Top */
+  .tooltip.top { bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(6px); }
+  .tooltip.top::after { bottom: -5px; left: 50%; margin-left: -4px; border-top: none; border-left: none; }
+  .tooltip-wrapper:hover .tooltip.top { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* Bottom */
+  .tooltip.bottom { top: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(-6px); }
+  .tooltip.bottom::after { top: -5px; left: 50%; margin-left: -4px; border-bottom: none; border-right: none; }
+  .tooltip-wrapper:hover .tooltip.bottom { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* Left */
+  .tooltip.left { right: calc(100% + 12px); top: 50%; transform: translateY(-50%) translateX(6px); }
+  .tooltip.left::after { right: -5px; top: 50%; margin-top: -4px; border-bottom: none; border-left: none; }
+  .tooltip-wrapper:hover .tooltip.left { opacity: 1; transform: translateY(-50%) translateX(0); }
+  /* Right */
+  .tooltip.right { left: calc(100% + 12px); top: 50%; transform: translateY(-50%) translateX(-6px); }
+  .tooltip.right::after { left: -5px; top: 50%; margin-top: -4px; border-top: none; border-right: none; }
+  .tooltip-wrapper:hover .tooltip.right { opacity: 1; transform: translateY(-50%) translateX(0); }
+</style>
+</head>
+<body>
+  <h1>Tooltip</h1>
+  <p class="hint">각 버튼에 마우스를 올려보세요</p>
+  <div class="grid">
+    <div class="tooltip-wrapper">
+      <button class="tooltip-target">위쪽 툴팁 ↑</button>
+      <div class="tooltip top">위쪽에 나타나는 툴팁입니다</div>
+    </div>
+    <div class="tooltip-wrapper">
+      <button class="tooltip-target">아래쪽 툴팁 ↓</button>
+      <div class="tooltip bottom">아래쪽에 나타나는 툴팁입니다</div>
+    </div>
+    <div class="tooltip-wrapper">
+      <button class="tooltip-target">← 왼쪽 툴팁</button>
+      <div class="tooltip left">왼쪽에 나타나는 툴팁입니다</div>
+    </div>
+    <div class="tooltip-wrapper">
+      <button class="tooltip-target">오른쪽 툴팁 →</button>
+      <div class="tooltip right">오른쪽에 나타나는 툴팁입니다</div>
+    </div>
+  </div>
+</body>
+</html>

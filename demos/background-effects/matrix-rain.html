@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Rain Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0a0a0a;
+  }
+  canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="title">Matrix Rain</div>
+<script>
+(function() {
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var FONT_SIZE = 16;
+  var columns;
+  var drops;
+
+  var katakana = '\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3\u30B5\u30B7\u30B9\u30BB\u30BD\u30BF\u30C1\u30C4\u30C6\u30C8\u30CA\u30CB\u30CC\u30CD\u30CE\u30CF\u30D2\u30D5\u30D8\u30DB\u30DE\u30DF\u30E0\u30E1\u30E2\u30E4\u30E6\u30E8\u30E9\u30EA\u30EB\u30EC\u30ED\u30EF\u30F2\u30F3';
+  var latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+  var chars = katakana + latin;
+
+  function init() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    columns = Math.floor(W / FONT_SIZE);
+    drops = [];
+    for (var i = 0; i < columns; i++) {
+      drops[i] = {
+        y: Math.random() * -100,
+        speed: 0.3 + Math.random() * 0.7,
+        chars: [],
+        length: 8 + Math.floor(Math.random() * 20)
+      };
+    }
+  }
+
+  window.addEventListener('resize', init);
+  init();
+
+  function animate() {
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.06)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.font = FONT_SIZE + 'px monospace';
+
+    for (var i = 0; i < columns; i++) {
+      var drop = drops[i];
+      var x = i * FONT_SIZE;
+      var baseY = Math.floor(drop.y);
+
+      var headChar = chars[Math.floor(Math.random() * chars.length)];
+      var headY = baseY * FONT_SIZE;
+
+      if (headY > 0 && headY < H) {
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#00ff00';
+        ctx.shadowBlur = 10;
+        ctx.fillText(headChar, x, headY);
+        ctx.shadowBlur = 0;
+      }
+
+      for (var j = 1; j < drop.length; j++) {
+        var charY = (baseY - j) * FONT_SIZE;
+        if (charY < 0 || charY > H) continue;
+
+        var alpha = 1 - (j / drop.length);
+        var green = Math.floor(180 + alpha * 75);
+        ctx.fillStyle = 'rgba(0, ' + green + ', 0, ' + (alpha * 0.9) + ')';
+
+        if (Math.random() < 0.02) {
+          drop.chars[j] = chars[Math.floor(Math.random() * chars.length)];
+        }
+        if (!drop.chars[j]) {
+          drop.chars[j] = chars[Math.floor(Math.random() * chars.length)];
+        }
+
+        ctx.fillText(drop.chars[j], x, charY);
+      }
+
+      drop.y += drop.speed;
+
+      if ((baseY - drop.length) * FONT_SIZE > H) {
+        drop.y = Math.random() * -30;
+        drop.speed = 0.3 + Math.random() * 0.7;
+        drop.length = 8 + Math.floor(Math.random() * 20);
+        drop.chars = [];
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
+</body>
+</html>

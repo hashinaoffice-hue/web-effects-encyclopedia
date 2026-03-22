@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drag and Drop - 드래그 앤 드롭</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 1.5rem; }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 340px;
+  }
+  .card {
+    padding: 18px 24px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s ease, margin 0.25s ease;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .card:active { cursor: grabbing; }
+  .card.dragging {
+    opacity: 0.92;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    transform: scale(1.04);
+    z-index: 100;
+    position: fixed;
+    width: 340px;
+    pointer-events: none;
+  }
+  .card.placeholder {
+    opacity: 0;
+    margin-bottom: 10px;
+  }
+  .card[data-color="coral"]   { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+  .card[data-color="teal"]    { background: linear-gradient(135deg, #00d2d3, #01a3a4); }
+  .card[data-color="violet"]  { background: linear-gradient(135deg, #a29bfe, #6c5ce7); }
+  .card[data-color="amber"]   { background: linear-gradient(135deg, #fdcb6e, #e17055); }
+  .card[data-color="mint"]    { background: linear-gradient(135deg, #55efc4, #00b894); }
+
+  .drop-indicator {
+    height: 4px;
+    background: #6c5ce7;
+    border-radius: 2px;
+    margin: -2px 0;
+    transition: opacity 0.15s;
+    opacity: 0;
+  }
+  .drop-indicator.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<h1>드래그 앤 드롭</h1>
+<p class="hint">카드를 드래그해서 순서를 바꿔보세요</p>
+<div class="list" id="list">
+  <div class="card" data-color="coral" draggable="false">🔴 빨간 카드</div>
+  <div class="card" data-color="teal" draggable="false">🟢 초록 카드</div>
+  <div class="card" data-color="violet" draggable="false">🟣 보라 카드</div>
+  <div class="card" data-color="amber" draggable="false">🟠 주황 카드</div>
+  <div class="card" data-color="mint" draggable="false">🌿 민트 카드</div>
+</div>
+<script>
+(function() {
+  const list = document.getElementById('list');
+  let dragEl = null;
+  let placeholder = null;
+  let offsetX = 0, offsetY = 0;
+  let startX = 0, startY = 0;
+
+  function getCards() {
+    return Array.from(list.querySelectorAll('.card:not(.dragging)'));
+  }
+
+  function onPointerDown(e) {
+    const card = e.target.closest('.card');
+    if (!card || card.classList.contains('dragging')) return;
+
+    e.preventDefault();
+    const rect = card.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    startX = rect.left;
+    startY = rect.top;
+
+    dragEl = card;
+
+    placeholder = document.createElement('div');
+    placeholder.className = 'card placeholder';
+    placeholder.style.height = rect.height + 'px';
+    placeholder.dataset.color = card.dataset.color;
+    card.parentNode.insertBefore(placeholder, card);
+
+    card.classList.add('dragging');
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    card.style.width = rect.width + 'px';
+    document.body.appendChild(card);
+
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+  }
+
+  function onPointerMove(e) {
+    if (!dragEl) return;
+    dragEl.style.left = (e.clientX - offsetX) + 'px';
+    dragEl.style.top = (e.clientY - offsetY) + 'px';
+
+    const cards = getCards();
+    const y = e.clientY;
+    let inserted = false;
+
+    for (const card of cards) {
+      if (card === placeholder) continue;
+      const rect = card.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      if (y < midY) {
+        list.insertBefore(placeholder, card);
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) {
+      list.appendChild(placeholder);
+    }
+  }
+
+  function onPointerUp() {
+    if (!dragEl) return;
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+
+    const placeholderRect = placeholder.getBoundingClientRect();
+
+    dragEl.style.transition = 'left 0.25s cubic-bezier(.4,0,.2,1), top 0.25s cubic-bezier(.4,0,.2,1), transform 0.25s, box-shadow 0.25s';
+    dragEl.style.left = placeholderRect.left + 'px';
+    dragEl.style.top = placeholderRect.top + 'px';
+    dragEl.style.transform = 'scale(1)';
+    dragEl.style.boxShadow = 'none';
+
+    setTimeout(() => {
+      dragEl.classList.remove('dragging');
+      dragEl.style.cssText = '';
+      list.insertBefore(dragEl, placeholder);
+      placeholder.remove();
+      dragEl = null;
+      placeholder = null;
+    }, 250);
+  }
+
+  list.addEventListener('pointerdown', onPointerDown);
+})();
+</script>
+</body>
+</html>

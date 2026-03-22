@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stagger</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { margin-bottom: 60px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 70px);
+    grid-template-rows: repeat(4, 70px);
+    gap: 12px;
+  }
+  .cell {
+    border-radius: 12px;
+    animation: staggerIn 4s ease infinite;
+    opacity: 0;
+    transform: scale(0);
+  }
+  @keyframes staggerIn {
+    0%   { opacity: 0; transform: scale(0) rotate(-10deg); }
+    15%  { opacity: 1; transform: scale(1.1) rotate(2deg); }
+    20%  { opacity: 1; transform: scale(1) rotate(0deg); }
+    65%  { opacity: 1; transform: scale(1) rotate(0deg); }
+    75%  { opacity: 0; transform: scale(0) rotate(10deg); }
+    100% { opacity: 0; transform: scale(0) rotate(10deg); }
+  }
+  .cell:nth-child(1)  { background: linear-gradient(135deg, #f43f5e, #e11d48); animation-delay: 0.00s; }
+  .cell:nth-child(2)  { background: linear-gradient(135deg, #f97316, #ea580c); animation-delay: 0.08s; }
+  .cell:nth-child(3)  { background: linear-gradient(135deg, #eab308, #ca8a04); animation-delay: 0.16s; }
+  .cell:nth-child(4)  { background: linear-gradient(135deg, #84cc16, #65a30d); animation-delay: 0.24s; }
+  .cell:nth-child(5)  { background: linear-gradient(135deg, #f97316, #ea580c); animation-delay: 0.08s; }
+  .cell:nth-child(6)  { background: linear-gradient(135deg, #eab308, #ca8a04); animation-delay: 0.16s; }
+  .cell:nth-child(7)  { background: linear-gradient(135deg, #84cc16, #65a30d); animation-delay: 0.24s; }
+  .cell:nth-child(8)  { background: linear-gradient(135deg, #22c55e, #16a34a); animation-delay: 0.32s; }
+  .cell:nth-child(9)  { background: linear-gradient(135deg, #eab308, #ca8a04); animation-delay: 0.16s; }
+  .cell:nth-child(10) { background: linear-gradient(135deg, #84cc16, #65a30d); animation-delay: 0.24s; }
+  .cell:nth-child(11) { background: linear-gradient(135deg, #06b6d4, #0891b2); animation-delay: 0.32s; }
+  .cell:nth-child(12) { background: linear-gradient(135deg, #8b5cf6, #7c3aed); animation-delay: 0.40s; }
+  .cell:nth-child(13) { background: linear-gradient(135deg, #84cc16, #65a30d); animation-delay: 0.24s; }
+  .cell:nth-child(14) { background: linear-gradient(135deg, #22c55e, #16a34a); animation-delay: 0.32s; }
+  .cell:nth-child(15) { background: linear-gradient(135deg, #8b5cf6, #7c3aed); animation-delay: 0.40s; }
+  .cell:nth-child(16) { background: linear-gradient(135deg, #ec4899, #db2777); animation-delay: 0.48s; }
+</style>
+</head>
+<body>
+  <h1>STAGGER</h1>
+  <div class="grid">
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+</body>
+</html>

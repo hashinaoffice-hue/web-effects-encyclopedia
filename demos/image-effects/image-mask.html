@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Mask</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+  .info {
+    opacity: 0.4; font-size: 0.85rem; margin-bottom: 40px;
+  }
+  .masks {
+    display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+    padding: 20px;
+  }
+  .mask-card {
+    width: 250px; height: 250px; position: relative;
+    overflow: hidden; border-radius: 16px;
+    background: #1a1a2e;
+  }
+  .mask-bg {
+    position: absolute; inset: -20px;
+    background-size: 200% 200%;
+    animation: gradientShift 4s ease infinite;
+  }
+  .mask-card:nth-child(1) .mask-bg {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6);
+    clip-path: polygon(50% 5%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .mask-card:nth-child(2) .mask-bg {
+    background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6, #10b981);
+    clip-path: circle(40% at 50% 50%);
+  }
+  .mask-card:nth-child(3) .mask-bg {
+    background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899, #f59e0b);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  .mask-label {
+    position: absolute; bottom: 12px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem; opacity: 0.5;
+    white-space: nowrap;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .text-mask {
+    width: 700px; height: 180px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 40px;
+  }
+  .text-mask-inner {
+    font-size: 6rem; font-weight: 900; letter-spacing: -2px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899, #3b82f6, #10b981, #8b5cf6);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 5s ease infinite;
+  }
+</style>
+</head>
+<body>
+<div class="info">도형과 텍스트 마스크가 애니메이션 그라디언트를 보여줍니다</div>
+<div class="masks">
+  <div class="mask-card">
+    <div class="mask-bg"></div>
+    <div class="mask-label">별 마스크</div>
+  </div>
+  <div class="mask-card">
+    <div class="mask-bg"></div>
+    <div class="mask-label">원형 마스크</div>
+  </div>
+  <div class="mask-card">
+    <div class="mask-bg"></div>
+    <div class="mask-label">육각형 마스크</div>
+  </div>
+</div>
+<div class="text-mask">
+  <div class="text-mask-inner">MASKED</div>
+</div>
+</body>
+</html>

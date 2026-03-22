@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mouse Parallax</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff; overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px; font-size: 2rem;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    pointer-events: none; position: relative; z-index: 10;
+  }
+  .hint { color: #888; margin-bottom: 30px; font-size: 0.95rem; pointer-events: none; position: relative; z-index: 10; }
+  .scene {
+    position: relative; width: 500px; height: 400px;
+    max-width: 90vw; max-height: 60vh;
+  }
+  .layer {
+    position: absolute; border-radius: 20px;
+    transition: transform 0.1s ease-out;
+  }
+  .layer-bg {
+    inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.08));
+    border: 1px solid rgba(255,255,255,0.04); border-radius: 24px;
+  }
+  .layer-grid {
+    inset: 20px;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 24px 24px; border-radius: 20px;
+  }
+  .layer-ring1 {
+    width: 200px; height: 200px; top: 50%; left: 50%;
+    margin-top: -100px; margin-left: -100px;
+    border: 2px solid rgba(99,102,241,0.2); border-radius: 50%;
+  }
+  .layer-ring2 {
+    width: 140px; height: 140px; top: 50%; left: 50%;
+    margin-top: -70px; margin-left: -70px;
+    border: 2px solid rgba(168,85,247,0.25); border-radius: 50%;
+  }
+  .layer-shape1 {
+    width: 60px; height: 60px; top: 15%; left: 12%;
+    background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(99,102,241,0.1));
+    border-radius: 14px; transform: rotate(15deg);
+  }
+  .layer-shape2 {
+    width: 45px; height: 45px; bottom: 18%; right: 15%;
+    background: linear-gradient(135deg, rgba(236,72,153,0.3), rgba(236,72,153,0.1));
+    border-radius: 50%;
+  }
+  .layer-shape3 {
+    width: 50px; height: 50px; top: 20%; right: 18%;
+    background: linear-gradient(135deg, rgba(34,211,238,0.25), rgba(34,211,238,0.08));
+    border-radius: 12px; transform: rotate(45deg);
+  }
+  .layer-shape4 {
+    width: 35px; height: 35px; bottom: 22%; left: 20%;
+    background: linear-gradient(135deg, rgba(251,191,36,0.3), rgba(251,191,36,0.1));
+    border-radius: 50%;
+  }
+  .layer-center {
+    width: 80px; height: 80px; top: 50%; left: 50%;
+    margin-top: -40px; margin-left: -40px;
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .layer-text {
+    bottom: 30px; left: 0; right: 0; text-align: center;
+    font-size: 0.85rem; color: #555; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <h1>Mouse Parallax</h1>
+  <p class="hint">마우스를 움직여 깊이감을 느껴보세요</p>
+  <div class="scene" id="scene">
+    <div class="layer layer-bg" data-depth="0.02"></div>
+    <div class="layer layer-grid" data-depth="0.04"></div>
+    <div class="layer layer-ring1" data-depth="0.06"></div>
+    <div class="layer layer-shape1" data-depth="0.1"></div>
+    <div class="layer layer-shape4" data-depth="0.08"></div>
+    <div class="layer layer-ring2" data-depth="0.1"></div>
+    <div class="layer layer-shape2" data-depth="0.14"></div>
+    <div class="layer layer-shape3" data-depth="0.12"></div>
+    <div class="layer layer-center" data-depth="0.16">✦</div>
+    <div class="layer layer-text" data-depth="0.18">각 레이어가 다른 속도로 움직입니다</div>
+  </div>
+
+<script>
+(function() {
+  var scene = document.getElementById('scene');
+  var layers = scene.querySelectorAll('.layer');
+  var targetX = 0, targetY = 0;
+  var currentX = 0, currentY = 0;
+
+  document.addEventListener('mousemove', function(e) {
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    targetX = (e.clientX - cx) / cx;
+    targetY = (e.clientY - cy) / cy;
+  });
+
+  function animate() {
+    currentX += (targetX - currentX) * 0.08;
+    currentY += (targetY - currentY) * 0.08;
+
+    for (var i = 0; i < layers.length; i++) {
+      var depth = parseFloat(layers[i].getAttribute('data-depth'));
+      var moveX = currentX * depth * 80;
+      var moveY = currentY * depth * 80;
+      layers[i].style.transform = 'translate(' + moveX + 'px, ' + moveY + 'px)';
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

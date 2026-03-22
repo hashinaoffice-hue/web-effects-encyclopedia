@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG Logo Animation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 2rem; font-weight: 300; opacity: 0.7; }
+  svg { width: 600px; height: 200px; }
+  .letter {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: drawLetter 2s ease forwards, fillLetter 1s ease 2s forwards, pulse 2s ease-in-out 3s infinite;
+  }
+  .letter:nth-child(2) {
+    animation: drawLetter 2s ease 0.5s forwards, fillLetter 1s ease 2.5s forwards, pulse 2s ease-in-out 3.5s infinite;
+    stroke: #8b5cf6;
+  }
+  .letter:nth-child(3) {
+    animation: drawLetter 2s ease 1s forwards, fillLetter 1s ease 3s forwards, pulse 2s ease-in-out 4s infinite;
+    stroke: #06b6d4;
+  }
+  @keyframes drawLetter {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes fillLetter {
+    to { fill: currentColor; fill-opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 0px currentColor); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 8px currentColor); transform: scale(1.02); }
+  }
+  .letter:nth-child(1) { color: #fff; }
+  .letter:nth-child(2) { color: #8b5cf6; }
+  .letter:nth-child(3) { color: #06b6d4; }
+  .underline {
+    stroke: url(#grad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: drawLetter 1.5s ease 2.5s forwards;
+  }
+</style>
+</head>
+<body>
+<h1>SVG Logo Draw Animation</h1>
+<svg viewBox="0 0 400 130">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#fff"/>
+      <stop offset="50%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <!-- W -->
+  <path class="letter" style="transform-origin: 70px 60px;"
+    d="M20,25 L50,95 L80,45 L110,95 L140,25" fill-opacity="0"/>
+  <!-- E -->
+  <path class="letter" style="transform-origin: 195px 60px;"
+    d="M230,25 L170,25 L170,60 L220,60 L170,60 L170,95 L230,95" fill-opacity="0"/>
+  <!-- B -->
+  <path class="letter" style="transform-origin: 310px 60px;"
+    d="M270,95 L270,25 L320,25 C345,25 345,58 320,60 C350,60 350,95 320,95 Z" fill-opacity="0"/>
+  <!-- Underline -->
+  <path class="underline" d="M20,110 L380,110"/>
+</svg>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circular Progress</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 48px;
+    color: rgba(255,255,255,0.9);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 60px;
+  }
+  .circle-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .circle-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .circle-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+  }
+  .circle-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .track-circle {
+    fill: none;
+    stroke: rgba(255,255,255,0.08);
+  }
+  .progress-circle {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.1s linear;
+  }
+  .circle-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  /* Color variants */
+  .c-purple .progress-circle { stroke: #a78bfa; }
+  .c-purple .circle-text { color: #a78bfa; }
+  .c-green .progress-circle { stroke: #34d399; }
+  .c-green .circle-text { color: #34d399; }
+  .c-pink .progress-circle { stroke: #f472b6; }
+  .c-pink .circle-text { color: #f472b6; }
+</style>
+</head>
+<body>
+<h1>Circular Progress</h1>
+<div class="grid">
+  <div class="circle-cell c-purple">
+    <div class="circle-wrap" data-duration="3000">
+      <svg viewBox="0 0 120 120">
+        <circle class="track-circle" cx="60" cy="60" r="52" stroke-width="8"/>
+        <circle class="progress-circle" cx="60" cy="60" r="52" stroke-width="8"
+          stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="circle-text">0%</div>
+    </div>
+    <span class="circle-label">기본 원형</span>
+  </div>
+
+  <div class="circle-cell c-green">
+    <div class="circle-wrap" data-duration="4000">
+      <svg viewBox="0 0 120 120">
+        <circle class="track-circle" cx="60" cy="60" r="52" stroke-width="5"/>
+        <circle class="progress-circle" cx="60" cy="60" r="52" stroke-width="5"
+          stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="circle-text">0%</div>
+    </div>
+    <span class="circle-label">얇은 링</span>
+  </div>
+
+  <div class="circle-cell c-pink">
+    <div class="circle-wrap" data-duration="2500">
+      <svg viewBox="0 0 120 120">
+        <circle class="track-circle" cx="60" cy="60" r="52" stroke-width="12"/>
+        <circle class="progress-circle" cx="60" cy="60" r="52" stroke-width="12"
+          stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="circle-text">0%</div>
+    </div>
+    <span class="circle-label">두꺼운 링</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  var circumference = 2 * Math.PI * 52; // ~326.73
+
+  document.querySelectorAll('.circle-wrap').forEach(function(wrap) {
+    var duration = parseInt(wrap.dataset.duration, 10);
+    var progressCircle = wrap.querySelector('.progress-circle');
+    var textEl = wrap.querySelector('.circle-text');
+    var startTime = null;
+
+    function animate(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var elapsed = (timestamp - startTime) % (duration + 800);
+      var progress = Math.min(elapsed / duration, 1);
+      var offset = circumference * (1 - progress);
+
+      progressCircle.setAttribute('stroke-dashoffset', offset);
+      textEl.textContent = Math.round(progress * 100) + '%';
+
+      if (elapsed >= duration + 800) {
+        startTime = timestamp;
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  });
+})();
+</script>
+</body>
+</html>

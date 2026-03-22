@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gravity Balls</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; overflow: hidden; }
+  canvas { display: block; }
+  .info {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    font-family: system-ui, sans-serif; color: #fff; opacity: 0.4;
+    font-size: 0.85rem; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="info">클릭하여 새로운 공을 추가하세요</div>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const GRAVITY = 0.4;
+const FRICTION = 0.99;
+const BOUNCE = 0.75;
+
+const colors = ['#8b5cf6', '#ec4899', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#f97316'];
+
+function createBall(x, y) {
+  return {
+    x: x || Math.random() * W,
+    y: y || Math.random() * H * 0.4,
+    vx: (Math.random() - 0.5) * 6,
+    vy: (Math.random() - 0.5) * 3,
+    r: Math.random() * 15 + 10,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  };
+}
+
+const balls = Array.from({ length: 18 }, () => createBall());
+
+canvas.addEventListener('click', e => {
+  balls.push(createBall(e.clientX, e.clientY));
+});
+
+function frame() {
+  ctx.fillStyle = 'rgba(15, 15, 17, 0.3)';
+  ctx.fillRect(0, 0, W, H);
+
+  for (const b of balls) {
+    b.vy += GRAVITY;
+    b.vx *= FRICTION;
+    b.vy *= FRICTION;
+    b.x += b.vx;
+    b.y += b.vy;
+
+    if (b.y + b.r > H) {
+      b.y = H - b.r;
+      b.vy *= -BOUNCE;
+      if (Math.abs(b.vy) < 0.5) b.vy = 0;
+    }
+    if (b.y - b.r < 0) {
+      b.y = b.r;
+      b.vy *= -BOUNCE;
+    }
+    if (b.x + b.r > W) {
+      b.x = W - b.r;
+      b.vx *= -BOUNCE;
+    }
+    if (b.x - b.r < 0) {
+      b.x = b.r;
+      b.vx *= -BOUNCE;
+    }
+  }
+
+  for (let i = 0; i < balls.length; i++) {
+    for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const minDist = a.r + b.r;
+      if (dist < minDist && dist > 0) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = (minDist - dist) / 2;
+        a.x -= nx * overlap;
+        a.y -= ny * overlap;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+
+        const dvx = a.vx - b.vx;
+        const dvy = a.vy - b.vy;
+        const dot = dvx * nx + dvy * ny;
+        if (dot > 0) {
+          const massA = a.r * a.r;
+          const massB = b.r * b.r;
+          const total = massA + massB;
+          a.vx -= (2 * massB / total) * dot * nx * BOUNCE;
+          a.vy -= (2 * massB / total) * dot * ny * BOUNCE;
+          b.vx += (2 * massA / total) * dot * nx * BOUNCE;
+          b.vy += (2 * massA / total) * dot * ny * BOUNCE;
+        }
+      }
+    }
+  }
+
+  for (const b of balls) {
+    const gradient = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 0, b.x, b.y, b.r);
+    gradient.addColorStop(0, b.color + 'cc');
+    gradient.addColorStop(1, b.color + '66');
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(b.x - b.r * 0.25, b.y - b.r * 0.25, b.r * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fill();
+  }
+
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

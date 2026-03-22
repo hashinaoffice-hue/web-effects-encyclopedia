@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glassmorphism Cards</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: float 8s ease-in-out infinite;
+  }
+  .bg-blob:nth-child(1) {
+    width: 400px; height: 400px;
+    background: #e040fb;
+    top: 10%; left: 15%;
+    animation-delay: 0s;
+  }
+  .bg-blob:nth-child(2) {
+    width: 350px; height: 350px;
+    background: #00e5ff;
+    top: 50%; right: 15%;
+    animation-delay: -3s;
+  }
+  .bg-blob:nth-child(3) {
+    width: 300px; height: 300px;
+    background: #76ff03;
+    bottom: 10%; left: 40%;
+    animation-delay: -5s;
+  }
+  .bg-blob:nth-child(4) {
+    width: 250px; height: 250px;
+    background: #ff6d00;
+    top: 30%; left: 55%;
+    animation-delay: -2s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 40px;
+    max-width: 1000px;
+  }
+  .glass-card {
+    width: 280px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    color: #fff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  }
+  .glass-card .icon {
+    width: 50px; height: 50px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  .glass-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .glass-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .glass-card .tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  h1.title {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.9);
+    font-size: 28px;
+    font-weight: 700;
+    z-index: 2;
+    text-align: center;
+    letter-spacing: -0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="bg">
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+</div>
+<h1 class="title">Glassmorphism</h1>
+<div class="container">
+  <div class="glass-card">
+    <div class="icon">&#9670;</div>
+    <h3>Frosted Panel</h3>
+    <p>Semi-transparent surfaces with backdrop blur create depth and hierarchy.</p>
+    <span class="tag">UI Design</span>
+  </div>
+  <div class="glass-card">
+    <div class="icon">&#9733;</div>
+    <h3>Layered Glass</h3>
+    <p>Multiple translucent layers with varying opacity build visual richness.</p>
+    <span class="tag">Modern</span>
+  </div>
+  <div class="glass-card">
+    <div class="icon">&#9830;</div>
+    <h3>Light & Blur</h3>
+    <p>Vibrant backgrounds shine through the glass, adding color and energy.</p>
+    <span class="tag">Effect</span>
+  </div>
+</div>
+</body>
+</html>

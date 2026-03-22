@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holographic Card</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 40px;
+    color: rgba(255,255,255,0.9);
+  }
+  .scene {
+    perspective: 800px;
+  }
+  .holo-card {
+    width: 340px;
+    height: 460px;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    transform-style: preserve-3d;
+    background: #1a1a2e;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .holo-card .card-base {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+    border-radius: 20px;
+  }
+  .holo-card .holo-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,0,0,0.03) 0px,
+        rgba(255,127,0,0.03) 2px,
+        rgba(255,255,0,0.03) 4px,
+        rgba(0,255,0,0.03) 6px,
+        rgba(0,0,255,0.03) 8px,
+        rgba(75,0,130,0.03) 10px,
+        rgba(148,0,211,0.03) 12px,
+        transparent 14px
+      );
+    mix-blend-mode: color-dodge;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .holo-card:hover .holo-overlay { opacity: 1; }
+  .holo-card .shimmer {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255,255,255,0.15) 0%,
+      transparent 50%
+    );
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  .holo-card .rainbow {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: linear-gradient(
+      var(--angle, 135deg),
+      rgba(255,0,0,0.12),
+      rgba(255,165,0,0.12),
+      rgba(255,255,0,0.12),
+      rgba(0,255,0,0.12),
+      rgba(0,127,255,0.12),
+      rgba(75,0,130,0.12),
+      rgba(148,0,211,0.12),
+      rgba(255,0,0,0.12)
+    );
+    background-size: 200% 200%;
+    background-position: var(--bx, 0%) var(--by, 0%);
+    mix-blend-mode: color-dodge;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .holo-card:hover .rainbow { opacity: 1; }
+  .holo-card .sparkles {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .holo-card:hover .sparkles { opacity: 1; }
+  .sparkle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    animation: sparkleAnim 2s ease-in-out infinite;
+  }
+  @keyframes sparkleAnim {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  .card-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 28px;
+    pointer-events: none;
+  }
+  .card-emblem {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+    width: 50px; height: 50px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(167,139,250,0.3), rgba(236,72,153,0.3));
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .card-rarity {
+    position: absolute;
+    top: 32px;
+    right: 28px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
+  .card-content h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #a78bfa, #ec4899, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .card-content p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.5;
+  }
+  .card-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .card-stats div {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px;
+  }
+  .card-stats .val { font-weight: 700; color: #a78bfa; }
+  .hint {
+    margin-top: 24px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+  }
+</style>
+</head>
+<body>
+<h1>Holographic Card</h1>
+<div class="scene">
+  <div class="holo-card" id="holoCard">
+    <div class="card-base"></div>
+    <div class="rainbow"></div>
+    <div class="holo-overlay"></div>
+    <div class="shimmer"></div>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="card-content">
+      <div class="card-emblem">&#9733;</div>
+      <span class="card-rarity">Legendary</span>
+      <h2>Prismatic Dragon</h2>
+      <p>A mythical creature that refracts light across dimensions.</p>
+      <div class="card-stats">
+        <div><span class="val">9500</span> ATK</div>
+        <div><span class="val">8200</span> DEF</div>
+        <div><span class="val">SSR</span> Tier</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="hint">Move your mouse over the card</p>
+
+<script>
+const card = document.getElementById('holoCard');
+const sparklesEl = document.getElementById('sparkles');
+
+// Generate sparkles
+for (let i = 0; i < 20; i++) {
+  const s = document.createElement('div');
+  s.className = 'sparkle';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.animationDelay = (Math.random() * 2) + 's';
+  s.style.animationDuration = (1.5 + Math.random()) + 's';
+  s.style.width = s.style.height = (2 + Math.random() * 3) + 'px';
+  sparklesEl.appendChild(s);
+}
+
+card.addEventListener('mousemove', (e) => {
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const mx = (x / rect.width) * 100;
+  const my = (y / rect.height) * 100;
+  const rotY = ((x / rect.width) - 0.5) * 20;
+  const rotX = ((y / rect.height) - 0.5) * -20;
+  const angle = Math.atan2(y - rect.height / 2, x - rect.width / 2) * (180 / Math.PI) + 180;
+
+  card.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+  card.style.setProperty('--mx', mx + '%');
+  card.style.setProperty('--my', my + '%');
+  card.style.setProperty('--angle', angle + 'deg');
+  card.style.setProperty('--bx', mx + '%');
+  card.style.setProperty('--by', my + '%');
+});
+
+card.addEventListener('mouseleave', () => {
+  card.style.transform = 'rotateX(0) rotateY(0)';
+});
+</script>
+</body>
+</html>

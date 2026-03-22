@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh Gradient Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0f0f11;
+  }
+  .mesh-container {
+    position: fixed;
+    inset: 0;
+    filter: blur(80px);
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+  .blob-1 {
+    width: 50vw; height: 50vw;
+    background: radial-gradient(circle, #7c3aed 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation: move1 18s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 45vw; height: 45vw;
+    background: radial-gradient(circle, #ec4899 0%, transparent 70%);
+    top: 30%; right: -5%;
+    animation: move2 22s ease-in-out infinite;
+  }
+  .blob-3 {
+    width: 55vw; height: 55vw;
+    background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+    bottom: -15%; left: 20%;
+    animation: move3 20s ease-in-out infinite;
+  }
+  .blob-4 {
+    width: 40vw; height: 40vw;
+    background: radial-gradient(circle, #14b8a6 0%, transparent 70%);
+    top: 50%; left: 50%;
+    animation: move4 25s ease-in-out infinite;
+  }
+  .blob-5 {
+    width: 35vw; height: 35vw;
+    background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+    top: 10%; left: 60%;
+    animation: move5 16s ease-in-out infinite;
+  }
+  @keyframes move1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30vw, 20vh) scale(1.1); }
+    66% { transform: translate(10vw, 40vh) scale(0.9); }
+  }
+  @keyframes move2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-25vw, -15vh) scale(1.15); }
+    66% { transform: translate(-10vw, 20vh) scale(0.85); }
+  }
+  @keyframes move3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(15vw, -25vh) scale(0.95); }
+    66% { transform: translate(-20vw, -10vh) scale(1.1); }
+  }
+  @keyframes move4 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-30vw, -20vh) scale(1.2); }
+    66% { transform: translate(10vw, -30vh) scale(0.9); }
+  }
+  @keyframes move5 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-20vw, 25vh) scale(1.05); }
+    66% { transform: translate(15vw, -10vh) scale(0.95); }
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+  <div class="mesh-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="blob blob-5"></div>
+  </div>
+  <div class="title">Mesh Gradient</div>
+</body>
+</html>

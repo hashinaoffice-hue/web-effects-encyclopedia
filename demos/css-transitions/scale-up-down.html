@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scale Up/Down</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { margin-bottom: 60px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .container { display: flex; gap: 60px; align-items: center; }
+  .circle {
+    border-radius: 50%;
+    animation: scaleUpDown ease-in-out infinite;
+  }
+  .circle:nth-child(1) {
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle at 30% 30%, #c084fc, #7c3aed);
+    animation-duration: 2s;
+  }
+  .circle:nth-child(2) {
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle at 30% 30%, #67e8f9, #06b6d4);
+    animation-duration: 3s;
+    animation-delay: 0.5s;
+  }
+  .circle:nth-child(3) {
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle at 30% 30%, #fda4af, #e11d48);
+    animation-duration: 2.5s;
+    animation-delay: 1s;
+  }
+  @keyframes scaleUpDown {
+    0%, 100% { transform: scale(0.5); }
+    50%      { transform: scale(1.5); }
+  }
+</style>
+</head>
+<body>
+  <h1>SCALE UP / DOWN</h1>
+  <div class="container">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ripple Click Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .hint { color: #666; font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .ripple-btn {
+    position: relative;
+    padding: 1.2rem 3.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    background: #6c5ce7;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 300ms ease;
+  }
+  .ripple-btn:hover {
+    background: #7c6ef7;
+  }
+  .ripple-span {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transform: scale(0);
+    animation: rippleAnim 600ms ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>Ripple Effect</h1>
+  <p class="hint">버튼을 클릭해보세요</p>
+  <button class="ripple-btn" id="rippleBtn">CLICK ME</button>
+  <script>
+    (function() {
+      var btn = document.getElementById('rippleBtn');
+
+      btn.addEventListener('click', function(e) {
+        var rect = btn.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        var size = Math.max(rect.width, rect.height);
+
+        var span = document.createElement('span');
+        span.className = 'ripple-span';
+        span.style.width = size + 'px';
+        span.style.height = size + 'px';
+        span.style.left = (x - size / 2) + 'px';
+        span.style.top = (y - size / 2) + 'px';
+
+        btn.appendChild(span);
+
+        span.addEventListener('animationend', function() {
+          span.remove();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

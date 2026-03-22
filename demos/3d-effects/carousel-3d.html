@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Carousel</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 50px; font-size: 0.95rem; }
+  .scene {
+    perspective: 1000px;
+    width: 240px;
+    height: 320px;
+  }
+  .carousel {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spin 18s linear infinite;
+  }
+  .carousel-card {
+    position: absolute;
+    width: 220px;
+    height: 300px;
+    left: 10px;
+    top: 10px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    backface-visibility: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .carousel-card .num {
+    font-size: 3rem;
+    margin-bottom: 8px;
+  }
+  .carousel-card:nth-child(1) {
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    transform: rotateY(0deg) translateZ(350px);
+  }
+  .carousel-card:nth-child(2) {
+    background: linear-gradient(135deg, #ec4899, #f472b6);
+    transform: rotateY(60deg) translateZ(350px);
+  }
+  .carousel-card:nth-child(3) {
+    background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+    transform: rotateY(120deg) translateZ(350px);
+  }
+  .carousel-card:nth-child(4) {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    transform: rotateY(180deg) translateZ(350px);
+  }
+  .carousel-card:nth-child(5) {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    transform: rotateY(240deg) translateZ(350px);
+  }
+  .carousel-card:nth-child(6) {
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    transform: rotateY(300deg) translateZ(350px);
+  }
+  @keyframes spin {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(360deg); }
+  }
+  .floor {
+    width: 600px;
+    height: 40px;
+    margin-top: 30px;
+    background: radial-gradient(ellipse, rgba(99,102,241,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+  <h1>3D Carousel</h1>
+  <p class="hint">자동으로 회전합니다</p>
+  <div class="scene">
+    <div class="carousel">
+      <div class="carousel-card"><div class="num">1</div>Card One</div>
+      <div class="carousel-card"><div class="num">2</div>Card Two</div>
+      <div class="carousel-card"><div class="num">3</div>Card Three</div>
+      <div class="carousel-card"><div class="num">4</div>Card Four</div>
+      <div class="carousel-card"><div class="num">5</div>Card Five</div>
+      <div class="carousel-card"><div class="num">6</div>Card Six</div>
+    </div>
+  </div>
+  <div class="floor"></div>
+</body>
+</html>

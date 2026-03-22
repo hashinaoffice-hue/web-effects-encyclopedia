@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring / Elastic</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 { margin-bottom: 60px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .stage {
+    display: flex;
+    gap: 100px;
+    align-items: flex-start;
+    height: 400px;
+    position: relative;
+  }
+  .lane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    position: relative;
+    width: 80px;
+  }
+  .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.4;
+    position: absolute;
+    bottom: -30px;
+    white-space: nowrap;
+  }
+  .floor {
+    position: absolute;
+    bottom: 0;
+    left: -20px;
+    right: -20px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 1px;
+  }
+  .ball {
+    border-radius: 50%;
+    position: absolute;
+  }
+  .ball-1 {
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle at 35% 35%, #f97316, #c2410c);
+    animation: springDrop1 2.5s ease infinite;
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.3);
+  }
+  .ball-2 {
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle at 35% 35%, #a78bfa, #7c3aed);
+    animation: springDrop2 3s ease infinite;
+    box-shadow: 0 10px 30px rgba(167, 139, 250, 0.3);
+  }
+  .ball-3 {
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(circle at 35% 35%, #34d399, #059669);
+    animation: springDrop3 2.8s ease infinite;
+    box-shadow: 0 10px 30px rgba(52, 211, 153, 0.3);
+  }
+  .shadow {
+    position: absolute;
+    bottom: -3px;
+    width: 50px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .s1 { animation: shadowSpring1 2.5s ease infinite; }
+  .s2 { animation: shadowSpring2 3s ease infinite; }
+  .s3 { animation: shadowSpring3 2.8s ease infinite; }
+  @keyframes springDrop1 {
+    0%   { top: 0; transform: scaleY(1) scaleX(1); }
+    30%  { top: 350px; transform: scaleY(0.7) scaleX(1.3); }
+    40%  { top: 120px; transform: scaleY(1.15) scaleX(0.9); }
+    50%  { top: 350px; transform: scaleY(0.8) scaleX(1.2); }
+    58%  { top: 220px; transform: scaleY(1.08) scaleX(0.95); }
+    66%  { top: 350px; transform: scaleY(0.9) scaleX(1.1); }
+    72%  { top: 300px; transform: scaleY(1.03) scaleX(0.98); }
+    78%  { top: 350px; transform: scaleY(0.95) scaleX(1.05); }
+    84%  { top: 335px; transform: scaleY(1) scaleX(1); }
+    90%, 100% { top: 350px; transform: scaleY(1) scaleX(1); }
+  }
+  @keyframes springDrop2 {
+    0%   { top: 0; transform: scaleY(1) scaleX(1); }
+    25%  { top: 356px; transform: scaleY(0.65) scaleX(1.35); }
+    37%  { top: 80px; transform: scaleY(1.2) scaleX(0.85); }
+    48%  { top: 356px; transform: scaleY(0.75) scaleX(1.25); }
+    57%  { top: 180px; transform: scaleY(1.1) scaleX(0.92); }
+    66%  { top: 356px; transform: scaleY(0.85) scaleX(1.12); }
+    73%  { top: 280px; transform: scaleY(1.05) scaleX(0.97); }
+    80%  { top: 356px; transform: scaleY(0.93) scaleX(1.06); }
+    87%  { top: 330px; transform: scaleY(1) scaleX(1); }
+    92%, 100% { top: 356px; transform: scaleY(1) scaleX(1); }
+  }
+  @keyframes springDrop3 {
+    0%   { top: 0; transform: scaleY(1) scaleX(1); }
+    28%  { top: 344px; transform: scaleY(0.68) scaleX(1.32); }
+    40%  { top: 100px; transform: scaleY(1.18) scaleX(0.88); }
+    50%  { top: 344px; transform: scaleY(0.78) scaleX(1.22); }
+    59%  { top: 200px; transform: scaleY(1.1) scaleX(0.93); }
+    67%  { top: 344px; transform: scaleY(0.88) scaleX(1.1); }
+    74%  { top: 290px; transform: scaleY(1.04) scaleX(0.97); }
+    80%  { top: 344px; transform: scaleY(0.94) scaleX(1.05); }
+    86%  { top: 330px; transform: scaleY(1) scaleX(1); }
+    92%, 100% { top: 344px; transform: scaleY(1) scaleX(1); }
+  }
+  @keyframes shadowSpring1 {
+    0%   { opacity: 0; transform: scaleX(0.5); }
+    30%  { opacity: 0.8; transform: scaleX(1.4); }
+    40%  { opacity: 0.3; transform: scaleX(0.7); }
+    50%  { opacity: 0.7; transform: scaleX(1.2); }
+    90%, 100% { opacity: 0.5; transform: scaleX(1); }
+  }
+  @keyframes shadowSpring2 {
+    0%   { opacity: 0; transform: scaleX(0.5); }
+    25%  { opacity: 0.8; transform: scaleX(1.4); }
+    37%  { opacity: 0.2; transform: scaleX(0.6); }
+    48%  { opacity: 0.7; transform: scaleX(1.2); }
+    92%, 100% { opacity: 0.5; transform: scaleX(1); }
+  }
+  @keyframes shadowSpring3 {
+    0%   { opacity: 0; transform: scaleX(0.5); }
+    28%  { opacity: 0.8; transform: scaleX(1.4); }
+    40%  { opacity: 0.25; transform: scaleX(0.65); }
+    50%  { opacity: 0.7; transform: scaleX(1.2); }
+    92%, 100% { opacity: 0.5; transform: scaleX(1); }
+  }
+</style>
+</head>
+<body>
+  <h1>SPRING / ELASTIC</h1>
+  <div class="stage">
+    <div class="lane">
+      <div class="ball ball-1"></div>
+      <div class="floor"></div>
+      <div class="shadow s1"></div>
+      <div class="label">Fast</div>
+    </div>
+    <div class="lane">
+      <div class="ball ball-2"></div>
+      <div class="floor"></div>
+      <div class="shadow s2"></div>
+      <div class="label">Soft</div>
+    </div>
+    <div class="lane">
+      <div class="ball ball-3"></div>
+      <div class="floor"></div>
+      <div class="shadow s3"></div>
+      <div class="label">Heavy</div>
+    </div>
+  </div>
+</body>
+</html>

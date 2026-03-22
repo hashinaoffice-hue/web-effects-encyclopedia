@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Screen</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100vh; overflow: hidden;
+  }
+  .container { display: flex; height: 100vh; }
+  .panel {
+    flex: 1; position: relative; overflow: hidden;
+    transition: flex 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .panel::before {
+    content: ''; position: absolute; inset: 0;
+    transition: opacity 0.5s ease;
+  }
+  .panel-left::before {
+    background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(59,130,246,0.15));
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .panel-right::before {
+    background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(236,72,153,0.25));
+    border-left: 1px solid rgba(255,255,255,0.06);
+  }
+  .container:hover .panel { flex: 0.85; }
+  .container .panel:hover { flex: 1.3; }
+  .panel-content {
+    position: relative; z-index: 2; text-align: center;
+    padding: 40px; transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+  .panel:hover .panel-content { transform: scale(1.05); }
+  .panel-content h2 {
+    font-size: 2.2rem; margin-bottom: 16px; font-weight: 700;
+  }
+  .panel-left .panel-content h2 {
+    background: linear-gradient(135deg, #818cf8, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .panel-right .panel-content h2 {
+    background: linear-gradient(135deg, #c084fc, #f472b6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .panel-content p { color: #9ca3af; line-height: 1.7; max-width: 320px; font-size: 0.95rem; margin-bottom: 24px; }
+  .panel-btn {
+    padding: 14px 36px; border-radius: 12px; border: none;
+    font-size: 0.95rem; font-family: inherit; cursor: pointer;
+    color: #fff; transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .panel-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .panel-left .panel-btn { background: linear-gradient(135deg, #6366f1, #3b82f6); }
+  .panel-right .panel-btn { background: linear-gradient(135deg, #a855f7, #ec4899); }
+  .icon-large { font-size: 3rem; margin-bottom: 20px; display: block; }
+  .divider {
+    position: fixed; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: rgba(255,255,255,0.06); z-index: 10;
+    pointer-events: none; transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .hint {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    color: #555; font-size: 0.82rem; z-index: 20;
+    padding: 8px 20px; background: rgba(15,15,17,0.8);
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 20px;
+  }
+</style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="panel panel-left">
+      <div class="panel-content">
+        <span class="icon-large">🎨</span>
+        <h2>디자인</h2>
+        <p>창의적인 디자인으로 시각적 경험을 극대화하세요. 모든 요소가 조화롭게 어우러집니다.</p>
+        <button class="panel-btn">더 알아보기</button>
+      </div>
+    </div>
+    <div class="panel panel-right">
+      <div class="panel-content">
+        <span class="icon-large">⚡</span>
+        <h2>개발</h2>
+        <p>최신 기술 스택으로 빠르고 안정적인 서비스를 구축하세요. 성능과 품질을 동시에.</p>
+        <button class="panel-btn">시작하기</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">각 패널에 마우스를 올려보세요</div>
+</body>
+</html>

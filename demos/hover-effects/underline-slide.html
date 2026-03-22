@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Underline Slide Hover Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .hint { color: #666; font-size: 0.9rem; margin-bottom: 2.5rem; }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .nav-link {
+    position: relative;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
+    padding-bottom: 4px;
+    transition: color 300ms ease;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #8b5cf6;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms ease;
+  }
+  .nav-link:hover {
+    color: #fff;
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+</style>
+</head>
+<body>
+  <h1>Underline Slide</h1>
+  <p class="hint">마우스를 올려보세요</p>
+  <nav>
+    <a class="nav-link" href="#">홈</a>
+    <a class="nav-link" href="#">소개</a>
+    <a class="nav-link" href="#">프로젝트</a>
+    <a class="nav-link" href="#">연락처</a>
+  </nav>
+</body>
+</html>

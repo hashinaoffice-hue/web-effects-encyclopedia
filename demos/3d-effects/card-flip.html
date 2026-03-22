@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Flip 3D</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hint {
+    color: #888;
+    margin-bottom: 40px;
+    font-size: 0.95rem;
+  }
+  .container {
+    display: flex;
+    gap: 60px;
+    perspective: 1200px;
+  }
+  .card-wrapper {
+    width: 260px;
+    height: 360px;
+    cursor: pointer;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0.0, 0.2, 1);
+  }
+  .card-wrapper:hover .card,
+  .card-wrapper.flipped .card {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .card-front-1 {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+  }
+  .card-front-2 {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+  }
+  .card-back {
+    transform: rotateY(180deg);
+  }
+  .card-back-1 {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  }
+  .card-back-2 {
+    background: linear-gradient(135deg, #ec4899, #f43f5e);
+  }
+  .card-face .icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+  .card-face .label {
+    font-size: 1.1rem;
+    opacity: 0.8;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  .card-face .emoji {
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+  }
+  .shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <h1>Card Flip 3D</h1>
+  <p class="hint">마우스를 올리거나 클릭해보세요</p>
+  <div class="container">
+    <div class="card-wrapper" onclick="this.classList.toggle('flipped')">
+      <div class="card">
+        <div class="card-face card-front-1">
+          <div class="shine"></div>
+          <div class="emoji">&#9830;</div>
+          <div>앞면</div>
+          <div class="label">Hover or Click</div>
+        </div>
+        <div class="card-face card-back card-back-1">
+          <div class="shine"></div>
+          <div class="emoji">&#9733;</div>
+          <div>뒷면</div>
+          <div class="label">Card One</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-wrapper" onclick="this.classList.toggle('flipped')">
+      <div class="card">
+        <div class="card-face card-front-2">
+          <div class="shine"></div>
+          <div class="emoji">&#9829;</div>
+          <div>앞면</div>
+          <div class="label">Hover or Click</div>
+        </div>
+        <div class="card-face card-back card-back-2">
+          <div class="shine"></div>
+          <div class="emoji">&#9734;</div>
+          <div>뒷면</div>
+          <div class="label">Card Two</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

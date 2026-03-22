@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Counter Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Arial', sans-serif;
+  }
+  .container {
+    text-align: center;
+    display: flex;
+    gap: clamp(2rem, 6vw, 6rem);
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .counter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .counter-value {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+    font-family: 'Arial Black', Arial, sans-serif;
+    color: #e0e0e0;
+    min-width: 4ch;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-box:nth-child(1) .counter-value { color: #00e5ff; }
+  .counter-box:nth-child(2) .counter-value { color: #a855f7; }
+  .counter-box:nth-child(3) .counter-value { color: #ec4899; }
+  .counter-label {
+    color: #666;
+    font-size: 0.85rem;
+    margin-top: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .label {
+    position: fixed;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #555;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="counter-box">
+    <div class="counter-value" id="c1">0</div>
+    <div class="counter-label">사용자</div>
+  </div>
+  <div class="counter-box">
+    <div class="counter-value" id="c2">0</div>
+    <div class="counter-label">다운로드</div>
+  </div>
+  <div class="counter-box">
+    <div class="counter-value" id="c3">0%</div>
+    <div class="counter-label">만족도</div>
+  </div>
+</div>
+<div class="label">Number Counter Effect</div>
+<script>
+  function easeOutExpo(t) {
+    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  }
+
+  function formatNumber(n) {
+    return Math.floor(n).toLocaleString('en-US');
+  }
+
+  function animateCounter(el, target, suffix, duration, isDecimal) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutExpo(progress);
+        const current = eased * target;
+
+        if (isDecimal) {
+          el.textContent = current.toFixed(1) + suffix;
+        } else {
+          el.textContent = formatNumber(current) + suffix;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          if (isDecimal) {
+            el.textContent = target.toFixed(1) + suffix;
+          } else {
+            el.textContent = formatNumber(target) + suffix;
+          }
+          resolve();
+        }
+      }
+      requestAnimationFrame(update);
+    });
+  }
+
+  async function runCounters() {
+    while (true) {
+      const c1 = document.getElementById('c1');
+      const c2 = document.getElementById('c2');
+      const c3 = document.getElementById('c3');
+
+      c1.textContent = '0';
+      c2.textContent = '0';
+      c3.textContent = '0%';
+
+      await new Promise(r => setTimeout(r, 400));
+
+      await Promise.all([
+        animateCounter(c1, 1234, '', 2000, false),
+        animateCounter(c2, 56789, '', 2000, false),
+        animateCounter(c3, 99.9, '%', 2000, true),
+      ]);
+
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  }
+
+  runCounters();
+</script>
+</body>
+</html>

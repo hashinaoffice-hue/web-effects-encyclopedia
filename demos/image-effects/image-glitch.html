@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Glitch</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #fff;
+  }
+  .info {
+    opacity: 0.4; font-size: 0.85rem; margin-bottom: 40px;
+  }
+  .glitch-container {
+    position: relative; width: 400px; height: 300px;
+    border-radius: 16px; overflow: hidden;
+  }
+  .scene-bg {
+    /* Detailed cityscape at night for glitch effect visibility */
+    background:
+      linear-gradient(180deg, #0a0a2a 0%, #0d0d35 15%, #151545 30%, #1a1a55 45%, #252565 60%, #111 100%),
+      radial-gradient(circle 35px at 20% 18%, rgba(60,60,120,0.3) 0%, transparent 60%),
+      linear-gradient(0deg, #0d0d1a 0%, #0d0d1a 20%, transparent 20.5%),
+      linear-gradient(0deg, transparent 20%, #1a1a30 20.5%, #1a1a30 42%, transparent 42.5%),
+      linear-gradient(0deg, transparent 28%, #151528 28.5%, #151528 55%, transparent 55.5%),
+      linear-gradient(0deg, transparent 15%, #121225 15.5%, #121225 35%, transparent 35.5%),
+      linear-gradient(0deg, transparent 25%, #181835 25.5%, #181835 50%, transparent 50.5%),
+      linear-gradient(0deg, transparent 32%, #1d1d38 32.5%, #1d1d38 45%, transparent 45.5%),
+      radial-gradient(circle 2px at 22% 26%, #ffa 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 28% 32%, #ff0 0%, transparent 100%),
+      radial-gradient(circle 1px at 35% 30%, #ffa 0%, transparent 100%),
+      radial-gradient(circle 2px at 42% 24%, #ff0 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 48% 28%, #ffa 0%, transparent 100%),
+      radial-gradient(circle 1px at 55% 34%, #ff0 0%, transparent 100%),
+      radial-gradient(circle 2px at 62% 22%, #ffa 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 68% 30%, #ff0 0%, transparent 100%),
+      radial-gradient(circle 1px at 75% 26%, #ffa 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 82% 20%, #ff0 0%, transparent 100%),
+      radial-gradient(circle 1px at 15% 8%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 40% 6%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 65% 10%, #fff 0%, transparent 100%),
+      radial-gradient(circle 1px at 85% 12%, #fff 0%, transparent 100%),
+      radial-gradient(circle 50px at 50% 12%, rgba(60,60,120,0.15) 0%, transparent 70%);
+  }
+  .glitch-base {
+    position: absolute; inset: 0;
+    border-radius: 16px;
+  }
+  .glitch-layer {
+    position: absolute; inset: 0;
+    border-radius: 16px;
+  }
+  .glitch-layer.red {
+    mix-blend-mode: screen;
+    animation: glitchR 3s infinite steps(1);
+  }
+  .glitch-layer.cyan {
+    mix-blend-mode: screen;
+    animation: glitchC 3s infinite steps(1);
+  }
+  .glitch-scanlines {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.1) 2px,
+      rgba(0,0,0,0.1) 4px
+    );
+    pointer-events: none; z-index: 5;
+  }
+  .glitch-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem; font-weight: 900;
+    letter-spacing: 8px; z-index: 6;
+    color: #fff;
+  }
+  .glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .glitch-text::before {
+    color: #ff0040;
+    animation: glitchText 2.5s infinite steps(1);
+    clip-path: inset(0 0 60% 0);
+  }
+  .glitch-text::after {
+    color: #00f0ff;
+    animation: glitchText2 2.5s infinite steps(1);
+    clip-path: inset(40% 0 0 0);
+  }
+
+  @keyframes glitchR {
+    0%, 85% { transform: translate(0); opacity: 0; }
+    86% { transform: translate(8px, -2px); opacity: 0.7; background: linear-gradient(135deg, #ff0040, #ff006688, transparent); }
+    88% { transform: translate(-5px, 3px); opacity: 0.5; }
+    90% { transform: translate(3px, -1px); opacity: 0.6; }
+    92%, 100% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitchC {
+    0%, 83% { transform: translate(0); opacity: 0; }
+    84% { transform: translate(-6px, 2px); opacity: 0.7; background: linear-gradient(135deg, #00f0ff, #00f0ff88, transparent); }
+    87% { transform: translate(4px, -3px); opacity: 0.5; }
+    89% { transform: translate(-2px, 1px); opacity: 0.6; }
+    91%, 100% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitchText {
+    0%, 80% { transform: translate(0); }
+    81% { transform: translate(-4px, 2px); }
+    83% { transform: translate(3px, -1px); }
+    85% { transform: translate(-2px, -2px); }
+    87%, 100% { transform: translate(0); }
+  }
+  @keyframes glitchText2 {
+    0%, 82% { transform: translate(0); }
+    83% { transform: translate(3px, -2px); }
+    85% { transform: translate(-4px, 1px); }
+    87% { transform: translate(2px, 2px); }
+    89%, 100% { transform: translate(0); }
+  }
+
+  .jitter {
+    animation: jitter 0.15s infinite;
+  }
+  @keyframes jitter {
+    0% { transform: translate(-50%, -50%); }
+    25% { transform: translate(calc(-50% + 1px), calc(-50% - 1px)); }
+    50% { transform: translate(calc(-50% - 1px), calc(-50% + 1px)); }
+    75% { transform: translate(calc(-50% + 1px), -50%); }
+    100% { transform: translate(-50%, -50%); }
+  }
+</style>
+</head>
+<body>
+<div class="info">CSS 컬러 채널 분리 글리치 효과</div>
+<div class="glitch-container">
+  <div class="glitch-base scene-bg"></div>
+  <div class="glitch-layer scene-bg red"></div>
+  <div class="glitch-layer scene-bg cyan"></div>
+  <div class="glitch-scanlines"></div>
+  <div class="glitch-text jitter" data-text="GLITCH">GLITCH</div>
+</div>
+</body>
+</html>

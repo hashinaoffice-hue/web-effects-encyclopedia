@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slide In/Out</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 { margin-bottom: 60px; font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .stage {
+    position: relative;
+    width: 400px;
+    height: 400px;
+  }
+  .box {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .box.left {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    top: 50%; left: 50%;
+    transform: translate(-130%, -130%);
+    animation: slideLeft 6s ease infinite;
+  }
+  .box.right {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    top: 50%; left: 50%;
+    transform: translate(30%, -130%);
+    animation: slideRight 6s ease infinite;
+  }
+  .box.top {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    top: 50%; left: 50%;
+    transform: translate(-130%, 30%);
+    animation: slideTop 6s ease infinite;
+  }
+  .box.bottom {
+    background: linear-gradient(135deg, #eab308, #ca8a04);
+    top: 50%; left: 50%;
+    transform: translate(30%, 30%);
+    animation: slideBottom 6s ease infinite;
+  }
+  @keyframes slideLeft {
+    0%   { transform: translate(-130%, -130%) translateX(-400px); opacity: 0; }
+    15%  { transform: translate(-130%, -130%) translateX(0); opacity: 1; }
+    60%  { transform: translate(-130%, -130%) translateX(0); opacity: 1; }
+    75%  { transform: translate(-130%, -130%) translateX(-400px); opacity: 0; }
+    100% { transform: translate(-130%, -130%) translateX(-400px); opacity: 0; }
+  }
+  @keyframes slideRight {
+    0%   { transform: translate(30%, -130%) translateX(400px); opacity: 0; }
+    10%  { transform: translate(30%, -130%) translateX(400px); opacity: 0; }
+    25%  { transform: translate(30%, -130%) translateX(0); opacity: 1; }
+    60%  { transform: translate(30%, -130%) translateX(0); opacity: 1; }
+    75%  { transform: translate(30%, -130%) translateX(400px); opacity: 0; }
+    100% { transform: translate(30%, -130%) translateX(400px); opacity: 0; }
+  }
+  @keyframes slideTop {
+    0%   { transform: translate(-130%, 30%) translateY(-400px); opacity: 0; }
+    20%  { transform: translate(-130%, 30%) translateY(-400px); opacity: 0; }
+    35%  { transform: translate(-130%, 30%) translateY(0); opacity: 1; }
+    60%  { transform: translate(-130%, 30%) translateY(0); opacity: 1; }
+    75%  { transform: translate(-130%, 30%) translateY(-400px); opacity: 0; }
+    100% { transform: translate(-130%, 30%) translateY(-400px); opacity: 0; }
+  }
+  @keyframes slideBottom {
+    0%   { transform: translate(30%, 30%) translateY(400px); opacity: 0; }
+    30%  { transform: translate(30%, 30%) translateY(400px); opacity: 0; }
+    45%  { transform: translate(30%, 30%) translateY(0); opacity: 1; }
+    60%  { transform: translate(30%, 30%) translateY(0); opacity: 1; }
+    75%  { transform: translate(30%, 30%) translateY(400px); opacity: 0; }
+    100% { transform: translate(30%, 30%) translateY(400px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <h1>SLIDE IN / OUT</h1>
+  <div class="stage">
+    <div class="box left">LEFT</div>
+    <div class="box right">RIGHT</div>
+    <div class="box top">TOP</div>
+    <div class="box bottom">BTM</div>
+  </div>
+</body>
+</html>

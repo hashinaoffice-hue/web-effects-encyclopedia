@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step Progress</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+    gap: 48px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+  }
+  .step-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Step progress container */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 20px;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15);
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    transition: all 0.5s ease;
+    position: relative;
+  }
+  .step-circle .check {
+    display: none;
+    font-size: 18px;
+  }
+  .step-title {
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    white-space: nowrap;
+    transition: color 0.5s ease;
+  }
+
+  /* Connecting line */
+  .step-line {
+    width: 80px;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+    margin-bottom: 26px;
+  }
+  .step-line-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0%;
+    background: #a78bfa;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* Active state */
+  .step.active .step-circle {
+    border-color: #a78bfa;
+    color: #a78bfa;
+    box-shadow: 0 0 16px rgba(167,139,250,0.3);
+  }
+  .step.active .step-title { color: #a78bfa; }
+
+  /* Completed state */
+  .step.completed .step-circle {
+    border-color: #a78bfa;
+    background: #a78bfa;
+    color: #0f0f11;
+  }
+  .step.completed .step-circle .num { display: none; }
+  .step.completed .step-circle .check { display: block; color: #0f0f11; }
+  .step.completed .step-title { color: rgba(255,255,255,0.6); }
+
+  .step-line.completed .step-line-fill { width: 100%; }
+
+  /* Demo sections */
+  .demo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .status-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    min-height: 20px;
+  }
+</style>
+</head>
+<body>
+<h1>Step Progress</h1>
+
+<div class="demo-section">
+  <span class="step-label">자동 진행 단계 표시기</span>
+  <div class="stepper" id="stepper1">
+    <div class="step" data-step="1">
+      <div class="step-circle">
+        <span class="num">1</span>
+        <span class="check">&#10003;</span>
+      </div>
+      <span class="step-title">계정 생성</span>
+    </div>
+    <div class="step-line"><div class="step-line-fill"></div></div>
+    <div class="step" data-step="2">
+      <div class="step-circle">
+        <span class="num">2</span>
+        <span class="check">&#10003;</span>
+      </div>
+      <span class="step-title">프로필 설정</span>
+    </div>
+    <div class="step-line"><div class="step-line-fill"></div></div>
+    <div class="step" data-step="3">
+      <div class="step-circle">
+        <span class="num">3</span>
+        <span class="check">&#10003;</span>
+      </div>
+      <span class="step-title">결제 정보</span>
+    </div>
+    <div class="step-line"><div class="step-line-fill"></div></div>
+    <div class="step" data-step="4">
+      <div class="step-circle">
+        <span class="num">4</span>
+        <span class="check">&#10003;</span>
+      </div>
+      <span class="step-title">완료</span>
+    </div>
+  </div>
+  <div class="status-text" id="status1"></div>
+</div>
+
+<script>
+(function() {
+  var steps = document.querySelectorAll('#stepper1 .step');
+  var lines = document.querySelectorAll('#stepper1 .step-line');
+  var statusEl = document.getElementById('status1');
+  var totalSteps = steps.length;
+  var currentStep = 0;
+  var statusMessages = ['계정을 생성하는 중...', '프로필을 설정하는 중...', '결제 정보를 확인하는 중...', '모든 단계 완료!'];
+
+  function resetAll() {
+    steps.forEach(function(s) { s.classList.remove('active', 'completed'); });
+    lines.forEach(function(l) { l.classList.remove('completed'); });
+    statusEl.textContent = '';
+    currentStep = 0;
+  }
+
+  function advanceStep() {
+    if (currentStep >= totalSteps) {
+      setTimeout(function() { resetAll(); advanceStep(); }, 1500);
+      return;
+    }
+
+    // Complete previous step
+    if (currentStep > 0) {
+      steps[currentStep - 1].classList.remove('active');
+      steps[currentStep - 1].classList.add('completed');
+      if (currentStep - 1 < lines.length) {
+        lines[currentStep - 1].classList.add('completed');
+      }
+    }
+
+    // Activate current step
+    steps[currentStep].classList.add('active');
+    statusEl.textContent = statusMessages[currentStep];
+
+    currentStep++;
+
+    if (currentStep <= totalSteps) {
+      setTimeout(advanceStep, 1800);
+    } else {
+      // Mark last step completed
+      steps[totalSteps - 1].classList.remove('active');
+      steps[totalSteps - 1].classList.add('completed');
+      statusEl.textContent = statusMessages[totalSteps - 1];
+      setTimeout(function() { resetAll(); advanceStep(); }, 2000);
+    }
+  }
+
+  advanceStep();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>후기 캐러셀 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f0f11; color: #e8e8ec;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Section Header ── */
+.section-header {
+  text-align: center; margin-bottom: 56px;
+}
+.section-header h2 {
+  font-size: 14px; text-transform: uppercase; letter-spacing: 4px;
+  color: #a855f7; margin-bottom: 12px;
+}
+.section-header h1 {
+  font-size: clamp(28px, 5vw, 44px); font-weight: 700;
+  background: linear-gradient(135deg, #e8e8ec 30%, #a855f7);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ── Carousel Container ── */
+.carousel-wrapper {
+  position: relative; width: 100%; max-width: 1100px;
+  padding: 0 60px;
+}
+.carousel-track {
+  display: flex; align-items: center; justify-content: center;
+  position: relative; height: 420px;
+  perspective: 1000px;
+}
+
+/* ── Card ── */
+.card {
+  position: absolute; width: min(420px, 80vw); padding: 40px 36px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 24px;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  transition: all 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+  cursor: pointer; user-select: none;
+}
+.card::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 25px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.15), transparent, rgba(99,102,241,0.1));
+  z-index: -1; opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.card.active::before { opacity: 1; }
+
+/* Card positions */
+.card[data-pos="-2"] { transform: translateX(-260px) scale(0.7); opacity: 0.15; filter: blur(6px); z-index: 1; }
+.card[data-pos="-1"] { transform: translateX(-160px) scale(0.82); opacity: 0.4; filter: blur(3px); z-index: 2; }
+.card[data-pos="0"]  { transform: translateX(0) scale(1.05); opacity: 1; filter: blur(0); z-index: 5; }
+.card[data-pos="1"]  { transform: translateX(160px) scale(0.82); opacity: 0.4; filter: blur(3px); z-index: 2; }
+.card[data-pos="2"]  { transform: translateX(260px) scale(0.7); opacity: 0.15; filter: blur(6px); z-index: 1; }
+
+/* ── Quote Mark ── */
+.quote-mark {
+  font-size: 72px; line-height: 1; font-weight: 700;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  opacity: 0.3; margin-bottom: 8px;
+  display: block; height: 40px;
+}
+
+/* ── Quote Text ── */
+.quote-text {
+  font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.8);
+  margin-bottom: 28px;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
+}
+.card.active .quote-text { opacity: 1; transform: translateY(0); }
+
+/* ── Rating ── */
+.stars {
+  display: flex; gap: 3px; margin-bottom: 20px;
+  opacity: 0; transition: opacity 0.4s ease 0.3s;
+}
+.card.active .stars { opacity: 1; }
+.star { font-size: 14px; color: #eab308; }
+
+/* ── Author ── */
+.author {
+  display: flex; align-items: center; gap: 14px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.5s ease 0.35s, transform 0.5s ease 0.35s;
+}
+.card.active .author { opacity: 1; transform: translateY(0); }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.author-info h4 { font-size: 15px; font-weight: 600; color: #e8e8ec; }
+.author-info p { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+/* ── Controls ── */
+.nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: #e8e8ec; font-size: 20px; cursor: pointer; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.nav-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(168,85,247,0.4); }
+.nav-btn.prev { left: 0; }
+.nav-btn.next { right: 0; }
+
+/* ── Dots ── */
+.dots {
+  display: flex; gap: 10px; justify-content: center; margin-top: 40px;
+}
+.dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,0.12); cursor: pointer;
+  transition: all 0.4s ease; border: none;
+}
+.dot.active {
+  background: #a855f7; box-shadow: 0 0 12px rgba(168,85,247,0.5);
+  width: 28px; border-radius: 5px;
+}
+
+/* ── Ambient glow ── */
+.ambient {
+  position: fixed; width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: ambientPulse 6s ease-in-out infinite;
+}
+@keyframes ambientPulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="section-header">
+  <h2>고객 후기</h2>
+  <h1>실제 사용자들의 이야기</h1>
+</div>
+
+<div class="carousel-wrapper">
+  <button class="nav-btn prev" onclick="go(-1)">&#8249;</button>
+  <button class="nav-btn next" onclick="go(1)">&#8250;</button>
+  <div class="carousel-track" id="track"></div>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<script>
+const testimonials = [
+  {
+    text: '이 서비스를 사용한 이후로 팀의 생산성이 놀라울 정도로 향상되었습니다. 직관적인 인터페이스와 강력한 기능 덕분에 업무 효율이 크게 개선되었어요.',
+    name: '김지현', role: '프로덕트 매니저, 테크스타',
+    stars: 5, gradient: 'linear-gradient(135deg, #6366f1, #a855f7)'
+  },
+  {
+    text: '디자인 워크플로우가 완전히 바뀌었습니다. 팀원들과의 협업이 매우 원활해졌고, 프로젝트 납기를 항상 맞출 수 있게 되었습니다.',
+    name: '박서준', role: 'UX 디자이너, 크리에이티브랩',
+    stars: 5, gradient: 'linear-gradient(135deg, #ec4899, #f43f5e)'
+  },
+  {
+    text: '고객 지원이 정말 탁월합니다. 문의하면 빠르게 응답해주시고, 기능 요청도 적극적으로 반영해주셔서 항상 만족하고 있습니다.',
+    name: '이수민', role: 'CTO, 이노베이션스',
+    stars: 5, gradient: 'linear-gradient(135deg, #14b8a6, #06b6d4)'
+  },
+  {
+    text: '데이터 분석 도구로서 이만한 게 없습니다. 복잡한 데이터를 시각적으로 이해하기 쉽게 표현해주어 의사결정 속도가 빨라졌어요.',
+    name: '정하윤', role: '데이터 분석가, 핀테크코어',
+    stars: 4, gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)'
+  },
+  {
+    text: '온보딩 과정이 매우 간단하고, API 문서도 잘 정리되어 있어서 개발 팀이 빠르게 적응할 수 있었습니다. 강력히 추천합니다.',
+    name: '최민서', role: '풀스택 개발자, 코드웨이브',
+    stars: 5, gradient: 'linear-gradient(135deg, #8b5cf6, #6366f1)'
+  }
+];
+
+let current = 0;
+let autoTimer;
+const track = document.getElementById('track');
+const dotsEl = document.getElementById('dots');
+
+// Build cards
+testimonials.forEach((t, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.index = i;
+  const starsHtml = Array.from({ length: 5 }, (_, j) =>
+    `<span class="star">${j < t.stars ? '\u2605' : '\u2606'}</span>`
+  ).join('');
+  card.innerHTML = `
+    <span class="quote-mark">\u201C</span>
+    <p class="quote-text">${t.text}</p>
+    <div class="stars">${starsHtml}</div>
+    <div class="author">
+      <div class="avatar" style="background:${t.gradient}"></div>
+      <div class="author-info">
+        <h4>${t.name}</h4>
+        <p>${t.role}</p>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => goTo(i));
+  track.appendChild(card);
+
+  // Dot
+  const dot = document.createElement('button');
+  dot.className = 'dot';
+  dot.addEventListener('click', () => goTo(i));
+  dotsEl.appendChild(dot);
+});
+
+function update() {
+  const cards = track.querySelectorAll('.card');
+  const dots = dotsEl.querySelectorAll('.dot');
+  cards.forEach((c, i) => {
+    let pos = i - current;
+    if (pos > 2) pos -= testimonials.length;
+    if (pos < -2) pos += testimonials.length;
+    c.dataset.pos = Math.max(-2, Math.min(2, pos));
+    c.classList.toggle('active', i === current);
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+}
+
+function goTo(index) {
+  current = ((index % testimonials.length) + testimonials.length) % testimonials.length;
+  update();
+  resetAuto();
+}
+
+function go(dir) {
+  goTo(current + dir);
+}
+
+function resetAuto() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => go(1), 4000);
+}
+
+update();
+resetAuto();
+</script>
+</body>
+</html>

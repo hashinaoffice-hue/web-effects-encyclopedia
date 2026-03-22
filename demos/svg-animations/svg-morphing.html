@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG Shape Morphing</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 1rem; font-weight: 300; opacity: 0.7; }
+  p.info { font-size: 0.85rem; opacity: 0.4; margin-bottom: 1.5rem; }
+  svg { width: 350px; height: 350px; }
+  #morphShape { transition: d 0.6s ease-in-out, fill 0.6s ease-in-out; }
+</style>
+</head>
+<body>
+<h1>SVG Shape Morphing</h1>
+<p class="info">Shapes cycle automatically: circle → square → triangle → star</p>
+<svg viewBox="0 0 200 200">
+  <path id="morphShape" fill="#8b5cf6" />
+</svg>
+<script>
+const shapes = [
+  { // Circle (approximated with cubic beziers)
+    d: "M100,20 C144,20 180,56 180,100 C180,144 144,180 100,180 C56,180 20,144 20,100 C56,20 56,20 100,20 Z",
+    fill: "#8b5cf6"
+  },
+  { // Square
+    d: "M40,40 C40,40 160,40 160,40 C160,40 160,160 160,160 C160,160 40,160 40,160 C40,160 40,40 40,40 Z",
+    fill: "#06b6d4"
+  },
+  { // Triangle
+    d: "M100,20 C100,20 180,170 180,170 C180,170 20,170 20,170 C20,170 100,20 100,20 Z",
+    fill: "#f59e0b"
+  },
+  { // Star
+    d: "M100,15 C100,15 120,75 175,75 C175,75 130,115 145,175 C145,175 100,140 55,175 C55,175 70,115 25,75 C25,75 80,75 100,15 Z",
+    fill: "#ef4444"
+  }
+];
+
+const el = document.getElementById("morphShape");
+let idx = 0;
+
+function morph() {
+  el.setAttribute("d", shapes[idx].d);
+  el.style.fill = shapes[idx].fill;
+  idx = (idx + 1) % shapes.length;
+}
+
+morph();
+setInterval(morph, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mega Menu</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  .nav-bar {
+    position: relative; background: #18181b; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; padding: 0 40px; height: 60px; z-index: 100;
+  }
+  .logo { font-weight: 700; font-size: 20px; color: #a5b4fc; margin-right: 40px; }
+
+  .nav-items { display: flex; gap: 0; height: 100%; }
+  .nav-item {
+    position: relative; padding: 0 20px; display: flex; align-items: center;
+    cursor: pointer; font-size: 15px; color: #9ca3af; transition: color 0.2s;
+    height: 100%;
+  }
+  .nav-item:hover { color: #fff; }
+  .nav-item::after {
+    content: ''; position: absolute; bottom: 0; left: 20px; right: 20px;
+    height: 2px; background: #6366f1; transform: scaleX(0); transition: transform 0.25s ease;
+  }
+  .nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
+  .nav-item .arrow { margin-left: 6px; font-size: 10px; transition: transform 0.25s; }
+  .nav-item:hover .arrow { transform: rotate(180deg); }
+
+  .mega-panel {
+    position: absolute; top: 60px; left: 0; right: 0;
+    background: #1e1e22; border-bottom: 1px solid rgba(255,255,255,0.06);
+    max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .nav-item:hover .mega-panel { max-height: 400px; opacity: 1; }
+
+  .mega-content {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;
+    padding: 30px 40px; max-width: 1200px;
+  }
+  .mega-column h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #6366f1; margin-bottom: 16px; font-weight: 600;
+  }
+  .mega-column a {
+    display: block; padding: 8px 0; color: #9ca3af; text-decoration: none;
+    font-size: 14px; transition: all 0.2s;
+  }
+  .mega-column a:hover { color: #fff; padding-left: 8px; }
+
+  .content { padding: 80px 40px; max-width: 700px; margin: 0 auto; text-align: center; }
+  .content h2 { color: #a5b4fc; margin-bottom: 16px; }
+  .content p { line-height: 1.8; color: #9ca3af; }
+  .instruction { color: #6b7280; font-size: 14px; margin-top: 40px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px; padding: 20px; }
+</style>
+</head>
+<body>
+  <div class="nav-bar">
+    <div class="logo">MegaNav</div>
+    <div class="nav-items">
+      <div class="nav-item">
+        제품 <span class="arrow">▼</span>
+        <div class="mega-panel">
+          <div class="mega-content">
+            <div class="mega-column">
+              <h3>소프트웨어</h3>
+              <a href="#">웹 에디터</a><a href="#">코드 도구</a><a href="#">디자인 앱</a><a href="#">분석 플랫폼</a>
+            </div>
+            <div class="mega-column">
+              <h3>하드웨어</h3>
+              <a href="#">서버 장비</a><a href="#">네트워크</a><a href="#">스토리지</a><a href="#">모니터링</a>
+            </div>
+            <div class="mega-column">
+              <h3>클라우드</h3>
+              <a href="#">컴퓨팅</a><a href="#">데이터베이스</a><a href="#">CDN</a><a href="#">보안</a>
+            </div>
+            <div class="mega-column">
+              <h3>엔터프라이즈</h3>
+              <a href="#">맞춤 솔루션</a><a href="#">컨설팅</a><a href="#">교육</a><a href="#">지원</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item">
+        솔루션 <span class="arrow">▼</span>
+        <div class="mega-panel">
+          <div class="mega-content">
+            <div class="mega-column">
+              <h3>산업별</h3>
+              <a href="#">금융</a><a href="#">의료</a><a href="#">교육</a><a href="#">제조</a>
+            </div>
+            <div class="mega-column">
+              <h3>규모별</h3>
+              <a href="#">스타트업</a><a href="#">중소기업</a><a href="#">대기업</a><a href="#">공공기관</a>
+            </div>
+            <div class="mega-column">
+              <h3>기능별</h3>
+              <a href="#">자동화</a><a href="#">보고서</a><a href="#">협업</a><a href="#">보안</a>
+            </div>
+            <div class="mega-column">
+              <h3>파트너</h3>
+              <a href="#">기술 파트너</a><a href="#">리셀러</a><a href="#">인증</a><a href="#">마켓플레이스</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item">가격</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>메가 메뉴 데모</h2>
+    <p>상단 네비게이션의 "제품" 또는 "솔루션"에 마우스를 올리면 다중 컬럼 드롭다운 메뉴가 부드럽게 나타납니다.</p>
+    <div class="instruction">🖱️ 상단 "제품" 또는 "솔루션"에 마우스를 올려보세요</div>
+  </div>
+</body>
+</html>

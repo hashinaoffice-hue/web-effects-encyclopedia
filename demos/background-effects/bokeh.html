@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bokeh Background</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f0f11 0%, #1a0a1e 50%, #0f0f11 100%);
+  }
+  .bokeh-container {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+    mix-blend-mode: screen;
+  }
+  .title {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    color: rgba(255,255,255,0.4);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="bokeh-container" id="container"></div>
+<div class="title">Bokeh Effect</div>
+<script>
+(function() {
+  var container = document.getElementById('container');
+  var colors = [
+    'rgba(255, 183, 77, VAL)',
+    'rgba(236, 72, 153, VAL)',
+    'rgba(251, 146, 60, VAL)',
+    'rgba(250, 204, 21, VAL)',
+    'rgba(244, 114, 182, VAL)',
+    'rgba(253, 164, 175, VAL)',
+    'rgba(251, 191, 36, VAL)',
+    'rgba(232, 121, 249, VAL)'
+  ];
+
+  var circles = [];
+
+  for (var i = 0; i < 20; i++) {
+    var size = 30 + Math.random() * 120;
+    var opacity = 0.05 + Math.random() * 0.12;
+    var blurAmount = 1 + Math.random() * 3;
+    var colorTemplate = colors[Math.floor(Math.random() * colors.length)];
+    var color = colorTemplate.replace('VAL', opacity.toString());
+    var borderColor = colorTemplate.replace('VAL', (opacity * 1.8).toString());
+
+    var el = document.createElement('div');
+    el.className = 'circle';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.background = 'radial-gradient(circle at 35% 35%, ' + colorTemplate.replace('VAL', (opacity * 2).toString()) + ', ' + color + ' 60%, transparent 70%)';
+    el.style.border = '1px solid ' + borderColor;
+    el.style.filter = 'blur(' + blurAmount + 'px)';
+
+    var startX = Math.random() * 100;
+    var startY = Math.random() * 100;
+    el.style.left = startX + '%';
+    el.style.top = startY + '%';
+
+    var duration = 15 + Math.random() * 25;
+    var delay = -Math.random() * 20;
+    var animName = 'float_' + i;
+
+    var dx1 = (Math.random() - 0.5) * 30;
+    var dy1 = (Math.random() - 0.5) * 25;
+    var dx2 = (Math.random() - 0.5) * 25;
+    var dy2 = (Math.random() - 0.5) * 30;
+    var dx3 = (Math.random() - 0.5) * 20;
+    var dy3 = (Math.random() - 0.5) * 20;
+
+    var keyframes = '@keyframes ' + animName + ' {' +
+      '0%, 100% { transform: translate(0, 0) scale(1); }' +
+      '25% { transform: translate(' + dx1 + 'vw, ' + dy1 + 'vh) scale(' + (0.9 + Math.random() * 0.3) + '); }' +
+      '50% { transform: translate(' + dx2 + 'vw, ' + dy2 + 'vh) scale(' + (0.85 + Math.random() * 0.3) + '); }' +
+      '75% { transform: translate(' + dx3 + 'vw, ' + dy3 + 'vh) scale(' + (0.9 + Math.random() * 0.2) + '); }' +
+    '}';
+
+    var style = document.createElement('style');
+    style.textContent = keyframes;
+    document.head.appendChild(style);
+
+    el.style.animation = animName + ' ' + duration + 's ease-in-out ' + delay + 's infinite';
+
+    container.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>

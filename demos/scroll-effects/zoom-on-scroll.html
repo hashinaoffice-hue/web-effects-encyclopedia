@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoom on Scroll</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+
+  .spacer { height: 50vh; display: flex; align-items: center; justify-content: center; }
+  .spacer p { font-size: 16px; opacity: 0.4; }
+
+  /* Zoom sections */
+  .zoom-section {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .zoom-element {
+    transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+    will-change: transform, opacity;
+  }
+
+  /* Card zoom */
+  .zoom-card {
+    width: 320px;
+    padding: 40px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    text-align: center;
+    transform: scale(0.5);
+    opacity: 0.3;
+  }
+  .zoom-card h2 { font-size: 32px; margin-bottom: 12px; color: #a78bfa; }
+  .zoom-card p { font-size: 16px; opacity: 0.6; line-height: 1.6; }
+
+  /* Text zoom */
+  .zoom-text {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  .zoom-text h2 {
+    font-size: 64px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Image zoom */
+  .zoom-image-wrap {
+    width: 400px;
+    height: 300px;
+    border-radius: 16px;
+    overflow: hidden;
+    transform: scale(0.4);
+    opacity: 0.2;
+  }
+  .zoom-image {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a0533 0%, #2d1b69 40%, #0a2a1a 70%, #1b694d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .zoom-image::before {
+    content: '';
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(167,139,250,0.5), transparent);
+    position: absolute;
+  }
+  .zoom-image::after {
+    content: '';
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid rgba(167,139,250,0.2);
+    position: absolute;
+  }
+  .zoom-image-label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    z-index: 1;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  /* Section labels */
+  .section-label {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하여 줌 효과를 확인하세요 ↓</div>
+
+<div class="spacer"><p>아래로 스크롤하세요...</p></div>
+
+<div class="zoom-section">
+  <div class="zoom-element zoom-card">
+    <h2>카드 줌</h2>
+    <p>스크롤하면 카드가 점점 커지며 나타납니다</p>
+  </div>
+  <div class="section-label">카드 스케일 업</div>
+</div>
+
+<div class="spacer"><p>계속 스크롤하세요...</p></div>
+
+<div class="zoom-section">
+  <div class="zoom-element zoom-text">
+    <h2>ZOOM</h2>
+  </div>
+  <div class="section-label">텍스트 스케일 업</div>
+</div>
+
+<div class="spacer"><p>계속 스크롤하세요...</p></div>
+
+<div class="zoom-section">
+  <div class="zoom-element zoom-image-wrap">
+    <div class="zoom-image">
+      <span class="zoom-image-label">이미지 영역</span>
+    </div>
+  </div>
+  <div class="section-label">이미지 스케일 업</div>
+</div>
+
+<div class="spacer"><p>끝</p></div>
+
+<script>
+(function() {
+  var elements = document.querySelectorAll('.zoom-element');
+
+  function updateZoom() {
+    var vh = window.innerHeight;
+
+    elements.forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      var center = rect.top + rect.height / 2;
+      // progress: 0 when element enters bottom, 1 when at center
+      var progress = 1 - Math.abs(center - vh / 2) / (vh * 0.6);
+      progress = Math.max(0, Math.min(1, progress));
+
+      var minScale = 0.3;
+      var scale = minScale + (1 - minScale) * progress;
+      var opacity = 0.1 + 0.9 * progress;
+
+      el.style.transform = 'scale(' + scale.toFixed(3) + ')';
+      el.style.opacity = opacity.toFixed(3);
+    });
+  }
+
+  window.addEventListener('scroll', updateZoom, { passive: true });
+  updateZoom();
+})();
+</script>
+</body>
+</html>

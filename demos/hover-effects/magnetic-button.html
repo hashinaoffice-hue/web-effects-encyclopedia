@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnetic Button Hover Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .hint { color: #666; font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .magnetic-area {
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .magnetic-btn {
+    padding: 1.2rem 3rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #6c5ce7, #a855f7);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 200ms ease-out, box-shadow 300ms ease;
+    will-change: transform;
+    box-shadow: 0 4px 20px rgba(108,92,231,0.3);
+  }
+  .magnetic-btn:hover {
+    box-shadow: 0 8px 30px rgba(108,92,231,0.5);
+  }
+</style>
+</head>
+<body>
+  <h1>Magnetic Button</h1>
+  <p class="hint">버튼 근처로 마우스를 가져가세요</p>
+  <div class="magnetic-area" id="magneticArea">
+    <button class="magnetic-btn" id="magneticBtn">CLICK ME</button>
+  </div>
+  <script>
+    (function() {
+      var area = document.getElementById('magneticArea');
+      var btn = document.getElementById('magneticBtn');
+      var radius = 100;
+      var strength = 0.35;
+
+      area.addEventListener('mousemove', function(e) {
+        var rect = btn.getBoundingClientRect();
+        var btnCenterX = rect.left + rect.width / 2;
+        var btnCenterY = rect.top + rect.height / 2;
+        var dx = e.clientX - btnCenterX;
+        var dy = e.clientY - btnCenterY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < radius) {
+          var offsetX = dx * strength;
+          var offsetY = dy * strength;
+          btn.style.transform = 'translate(' + offsetX + 'px, ' + offsetY + 'px)';
+        } else {
+          btn.style.transform = 'translate(0, 0)';
+        }
+      });
+
+      area.addEventListener('mouseleave', function() {
+        btn.style.transform = 'translate(0, 0)';
+      });
+    })();
+  </script>
+</body>
+</html>

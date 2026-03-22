@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinch Zoom - 핀치 줌</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 1.5rem; }
+  .zoom-container {
+    width: 360px;
+    height: 360px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+  }
+  .zoom-container:active { cursor: grabbing; }
+  .zoom-content {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+    transform-origin: 0 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zoom-content::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,0.1) 0%, transparent 40%),
+      repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.03) 40px);
+  }
+  .zoom-label {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .zoom-info {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #888;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<h1>핀치 줌</h1>
+<p class="hint">스크롤 휠 또는 핀치로 확대/축소, 드래그로 이동하세요</p>
+<div class="zoom-container" id="container">
+  <div class="zoom-content" id="content">
+    <span class="zoom-label">확대해보세요</span>
+  </div>
+</div>
+<div class="zoom-info" id="info">확대: 1.00x</div>
+<script>
+(function() {
+  const container = document.getElementById('container');
+  const content = document.getElementById('content');
+  const info = document.getElementById('info');
+
+  let scale = 1;
+  let panX = 0, panY = 0;
+  let isPanning = false;
+  let lastX = 0, lastY = 0;
+  const MIN_SCALE = 1;
+  const MAX_SCALE = 5;
+
+  function updateTransform() {
+    clampPan();
+    content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    info.textContent = `확대: ${scale.toFixed(2)}x`;
+  }
+
+  function clampPan() {
+    const cw = container.clientWidth;
+    const ch = container.clientHeight;
+    const maxPanX = 0;
+    const minPanX = cw - cw * scale;
+    const maxPanY = 0;
+    const minPanY = ch - ch * scale;
+    if (scale <= 1) { panX = 0; panY = 0; return; }
+    panX = Math.min(maxPanX, Math.max(minPanX, panX));
+    panY = Math.min(maxPanY, Math.max(minPanY, panY));
+  }
+
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = container.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const prevScale = scale;
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * delta));
+
+    const ratio = scale / prevScale;
+    panX = mx - ratio * (mx - panX);
+    panY = my - ratio * (my - panY);
+
+    updateTransform();
+  }, { passive: false });
+
+  container.addEventListener('pointerdown', (e) => {
+    if (scale <= 1) return;
+    isPanning = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    container.setPointerCapture(e.pointerId);
+  });
+
+  container.addEventListener('pointermove', (e) => {
+    if (!isPanning) return;
+    panX += e.clientX - lastX;
+    panY += e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    updateTransform();
+  });
+
+  container.addEventListener('pointerup', () => { isPanning = false; });
+  container.addEventListener('pointercancel', () => { isPanning = false; });
+
+  let touches = [];
+  let initDist = 0;
+  let initScale = 1;
+
+  container.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      touches = Array.from(e.touches);
+      initDist = Math.hypot(touches[1].clientX - touches[0].clientX, touches[1].clientY - touches[0].clientY);
+      initScale = scale;
+    }
+  }, { passive: false });
+
+  container.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const t = Array.from(e.touches);
+      const dist = Math.hypot(t[1].clientX - t[0].clientX, t[1].clientY - t[0].clientY);
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, initScale * (dist / initDist)));
+      updateTransform();
+    }
+  }, { passive: false });
+
+  container.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    if (scale > 1) {
+      scale = 1; panX = 0; panY = 0;
+    } else {
+      const rect = container.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      scale = 2.5;
+      panX = mx - 2.5 * mx;
+      panY = my - 2.5 * my;
+    }
+    content.style.transition = 'transform 0.35s cubic-bezier(.4,0,.2,1)';
+    updateTransform();
+    setTimeout(() => { content.style.transition = 'none'; }, 350);
+  });
+})();
+</script>
+</body>
+</html>

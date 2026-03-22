@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sticky Header</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; }
+  .instruction { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+  .hero { height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #1a0533 0%, #0f0f11 100%); text-align: center; padding: 24px; }
+  .hero h1 { font-size: 42px; margin-bottom: 12px; background: linear-gradient(135deg, #7c3aed, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 16px; opacity: 0.6; }
+  .header-wrap { position: sticky; top: 0; z-index: 50; }
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; background: rgba(15, 15, 17, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: padding 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+  .header.shrink { padding: 12px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+  .header .logo { font-size: 20px; font-weight: 700; }
+  .header.shrink .logo { font-size: 17px; }
+  .header nav { display: flex; gap: 24px; }
+  .header nav a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .header nav a:hover { color: #fff; }
+  .content { max-width: 700px; margin: 0 auto; padding: 60px 24px 120px; }
+  .content-block { margin-bottom: 48px; }
+  .content-block h2 { font-size: 24px; margin-bottom: 16px; color: #a78bfa; }
+  .content-block p { font-size: 15px; line-height: 1.8; opacity: 0.7; margin-bottom: 16px; }
+  .status-badge { position: fixed; top: 60px; right: 16px; z-index: 60; padding: 6px 14px; border-radius: 8px; font-size: 12px; transition: all 0.3s ease; }
+  .status-badge.normal { background: rgba(124, 58, 237, 0.2); border: 1px solid #7c3aed44; }
+  .status-badge.sticky { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b98144; }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+
+<section class="hero">
+  <h1>Sticky Header</h1>
+  <p>히어로 섹션을 지나면 헤더가 고정됩니다</p>
+</section>
+
+<div class="header-wrap">
+  <header class="header" id="mainHeader">
+    <div class="logo">MyBrand</div>
+    <nav>
+      <a href="#">홈</a>
+      <a href="#">소개</a>
+      <a href="#">서비스</a>
+      <a href="#">연락처</a>
+    </nav>
+  </header>
+</div>
+
+<div class="status-badge normal" id="statusBadge">일반 상태</div>
+
+<main class="content">
+  <div class="content-block">
+    <h2>Sticky Header란?</h2>
+    <p>사용자가 페이지를 스크롤할 때 헤더가 화면 상단에 고정되는 패턴입니다. position: sticky를 사용하여 구현합니다.</p>
+    <p>히어로 섹션을 지나면 헤더가 상단에 고정되며, 패딩이 줄어들고 그림자가 추가됩니다.</p>
+  </div>
+  <div class="content-block">
+    <h2>구현 방식</h2>
+    <p>CSS의 position: sticky와 JavaScript의 IntersectionObserver를 조합하여 헤더의 스타일 변화를 감지합니다.</p>
+    <p>backdrop-filter: blur를 사용하여 반투명한 글래스모피즘 효과를 적용했습니다.</p>
+  </div>
+  <div class="content-block">
+    <h2>사용 사례</h2>
+    <p>대부분의 현대 웹사이트에서 네비게이션 접근성을 높이기 위해 사용됩니다. 사용자가 어디에 있든 메뉴에 쉽게 접근할 수 있습니다.</p>
+    <p>모바일 환경에서 특히 유용하며, 화면 공간을 절약하기 위해 스크롤 시 헤더 크기를 줄이는 패턴이 일반적입니다.</p>
+  </div>
+  <div class="content-block">
+    <h2>성능 고려사항</h2>
+    <p>backdrop-filter는 GPU 가속을 사용하므로 성능에 큰 영향을 주지 않습니다. 하지만 복잡한 레이아웃에서는 주의가 필요합니다.</p>
+    <p>transition 속성을 사용하여 부드러운 변화를 구현하되, will-change 속성으로 브라우저에 힌트를 줄 수 있습니다.</p>
+  </div>
+  <div class="content-block">
+    <h2>접근성</h2>
+    <p>고정 헤더는 키보드 네비게이션에도 도움이 됩니다. 스크린 리더 사용자를 위해 적절한 ARIA 레이블을 추가하는 것이 좋습니다.</p>
+    <p>헤더의 높이가 변할 때 콘텐츠가 갑자기 점프하지 않도록 주의해야 합니다.</p>
+  </div>
+  <div class="content-block">
+    <h2>추가 콘텐츠</h2>
+    <p>충분한 스크롤 영역을 제공하기 위한 추가 콘텐츠입니다. 위로 스크롤하면 헤더 스타일이 다시 원래대로 돌아가는 것을 확인할 수 있습니다.</p>
+    <p>다양한 화면 크기에서도 잘 동작하는 반응형 sticky header를 만드는 것이 중요합니다.</p>
+  </div>
+</main>
+
+<script>
+(function() {
+  var header = document.getElementById('mainHeader');
+  var badge = document.getElementById('statusBadge');
+  var hero = document.querySelector('.hero');
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        header.classList.remove('shrink');
+        badge.className = 'status-badge normal';
+        badge.textContent = '일반 상태';
+      } else {
+        header.classList.add('shrink');
+        badge.className = 'status-badge sticky';
+        badge.textContent = 'Sticky 활성';
+      }
+    });
+  }, { threshold: 0 });
+
+  observer.observe(hero);
+})();
+</script>
+</body>
+</html>

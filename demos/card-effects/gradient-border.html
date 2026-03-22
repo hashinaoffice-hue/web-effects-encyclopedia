@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Border Cards</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 40px;
+    color: rgba(255,255,255,0.9);
+  }
+  .container {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes rotate {
+    to { --angle: 360deg; }
+  }
+
+  .gradient-card {
+    position: relative;
+    width: 280px;
+    padding: 2px;
+    border-radius: 18px;
+    background: conic-gradient(from var(--angle), #ff0055, #ff8800, #ffee00, #00ff88, #0088ff, #aa00ff, #ff0055);
+    animation: rotate 3s linear infinite;
+    transition: transform 0.3s ease;
+  }
+  .gradient-card:hover { transform: translateY(-6px); }
+  .gradient-card:nth-child(2) {
+    background: conic-gradient(from var(--angle), #00f5d4, #00bbf9, #9b5de5, #f15bb5, #fee440, #00f5d4);
+    animation-duration: 4s;
+    animation-direction: reverse;
+  }
+  .gradient-card:nth-child(3) {
+    background: conic-gradient(from var(--angle), #ff006e, #fb5607, #ffbe0b, #8338ec, #3a86ff, #ff006e);
+    animation-duration: 5s;
+  }
+  .gradient-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: inherit;
+    filter: blur(16px);
+    opacity: 0.4;
+    z-index: -1;
+    transition: opacity 0.3s;
+  }
+  .gradient-card:hover::before { opacity: 0.7; }
+
+  .card-inner {
+    background: #14141f;
+    border-radius: 16px;
+    padding: 28px;
+    height: 100%;
+  }
+  .card-inner .icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+  .gradient-card:nth-child(1) .icon {
+    background: linear-gradient(135deg, rgba(255,0,85,0.2), rgba(170,0,255,0.2));
+    border: 1px solid rgba(255,0,85,0.3);
+  }
+  .gradient-card:nth-child(2) .icon {
+    background: linear-gradient(135deg, rgba(0,245,212,0.2), rgba(155,93,229,0.2));
+    border: 1px solid rgba(0,245,212,0.3);
+  }
+  .gradient-card:nth-child(3) .icon {
+    background: linear-gradient(135deg, rgba(255,0,110,0.2), rgba(58,134,255,0.2));
+    border: 1px solid rgba(255,0,110,0.3);
+  }
+  .card-inner h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card-inner p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .card-inner .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .card-inner .bar-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    width: 50px;
+  }
+  .card-inner .bar-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .card-inner .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .gradient-card:nth-child(1) .bar-fill { background: linear-gradient(90deg, #ff0055, #aa00ff); }
+  .gradient-card:nth-child(2) .bar-fill { background: linear-gradient(90deg, #00f5d4, #9b5de5); }
+  .gradient-card:nth-child(3) .bar-fill { background: linear-gradient(90deg, #ff006e, #3a86ff); }
+</style>
+</head>
+<body>
+<h1>Gradient Border</h1>
+<div class="container">
+  <div class="gradient-card">
+    <div class="card-inner">
+      <div class="icon">&#9889;</div>
+      <h3>Performance</h3>
+      <p>Animated conic gradients create mesmerizing rotating borders.</p>
+      <div class="bar-row">
+        <span class="bar-label">Speed</span>
+        <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Power</span>
+        <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Style</span>
+        <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="gradient-card">
+    <div class="card-inner">
+      <div class="icon">&#9775;</div>
+      <h3>Harmony</h3>
+      <p>Reverse rotation with tropical color palette for visual contrast.</p>
+      <div class="bar-row">
+        <span class="bar-label">Balance</span>
+        <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Flow</span>
+        <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Energy</span>
+        <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="gradient-card">
+    <div class="card-inner">
+      <div class="icon">&#10024;</div>
+      <h3>Spectrum</h3>
+      <p>Full spectrum gradient with glow effect using blurred pseudo-element.</p>
+      <div class="bar-row">
+        <span class="bar-label">Range</span>
+        <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Depth</span>
+        <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Impact</span>
+        <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

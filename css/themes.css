@@ -1,0 +1,66 @@
+/* Theme Definitions */
+
+/* Dark Theme (Default) */
+[data-theme="dark"],
+:root {
+  --bg-primary: #0a0a0c;
+  --bg-secondary: #141418;
+  --bg-tertiary: #1c1c22;
+  --surface: #24242c;
+  --surface-hover: #2c2c36;
+  --border: #2a2a34;
+  --border-hover: #3a3a48;
+  --text-primary: #f0f0f5;
+  --text-secondary: #9898a8;
+  --text-tertiary: #686878;
+  --accent: #6c5ce7;
+  --accent-hover: #7f71f0;
+  --accent-subtle: rgba(108, 92, 231, 0.15);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --code-bg: #1a1a24;
+  --scrollbar-track: #141418;
+  --scrollbar-thumb: #2a2a34;
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  --bg-primary: #f8f8fc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0f0f6;
+  --surface: #e8e8f0;
+  --surface-hover: #dcdce8;
+  --border: #d0d0dc;
+  --border-hover: #b8b8c8;
+  --text-primary: #1a1a2e;
+  --text-secondary: #64648a;
+  --text-tertiary: #9898b0;
+  --accent: #6c5ce7;
+  --accent-hover: #5a4bd6;
+  --accent-subtle: rgba(108, 92, 231, 0.1);
+  --overlay: rgba(0, 0, 0, 0.4);
+  --code-bg: #f0f0f8;
+  --scrollbar-track: #f0f0f6;
+  --scrollbar-thumb: #c8c8d4;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}

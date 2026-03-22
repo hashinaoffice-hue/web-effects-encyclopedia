@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shake</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    gap: 80px;
+  }
+  h1 { font-size: 1.4rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.5;
+  }
+  .bell {
+    font-size: 72px;
+    animation: bellShake 3s ease infinite;
+    transform-origin: top center;
+    display: inline-block;
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  .input-box {
+    width: 300px;
+    padding: 14px 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid #ef4444;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    animation: inputShake 2.5s ease infinite;
+  }
+  .input-box::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+  .error-msg {
+    color: #ef4444;
+    font-size: 0.8rem;
+    margin-top: 8px;
+    animation: inputShake 2.5s ease infinite;
+  }
+  .icon-row {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+  }
+  .warning-icon {
+    font-size: 48px;
+    animation: wobble 2s ease infinite;
+    display: inline-block;
+  }
+  .error-icon {
+    font-size: 48px;
+    animation: vibrateShake 0.8s ease infinite;
+    display: inline-block;
+  }
+  @keyframes bellShake {
+    0%, 70%, 100% { transform: rotate(0deg); }
+    72% { transform: rotate(15deg); }
+    74% { transform: rotate(-15deg); }
+    76% { transform: rotate(12deg); }
+    78% { transform: rotate(-12deg); }
+    80% { transform: rotate(8deg); }
+    82% { transform: rotate(-8deg); }
+    84% { transform: rotate(4deg); }
+    86% { transform: rotate(-4deg); }
+    88% { transform: rotate(2deg); }
+    90% { transform: rotate(0deg); }
+  }
+  @keyframes inputShake {
+    0%, 60%, 100% { transform: translateX(0); }
+    62% { transform: translateX(-12px); }
+    64% { transform: translateX(12px); }
+    66% { transform: translateX(-10px); }
+    68% { transform: translateX(10px); }
+    70% { transform: translateX(-6px); }
+    72% { transform: translateX(6px); }
+    74% { transform: translateX(-3px); }
+    76% { transform: translateX(3px); }
+    78% { transform: translateX(0); }
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    15% { transform: rotate(-12deg) scale(1.1); }
+    30% { transform: rotate(10deg) scale(1.05); }
+    45% { transform: rotate(-8deg) scale(1); }
+    60% { transform: rotate(5deg); }
+    75% { transform: rotate(-3deg); }
+  }
+  @keyframes vibrateShake {
+    0%, 100% { transform: translateX(0); }
+    10% { transform: translateX(-2px); }
+    20% { transform: translateX(2px); }
+    30% { transform: translateX(-2px); }
+    40% { transform: translateX(2px); }
+    50% { transform: translateX(-1px); }
+    60% { transform: translateX(1px); }
+    70% { transform: translateX(-1px); }
+    80% { transform: translateX(1px); }
+  }
+</style>
+</head>
+<body>
+  <h1>SHAKE</h1>
+  <div class="section">
+    <div class="label">Notification Bell</div>
+    <div class="bell">&#x1F514;</div>
+  </div>
+  <div class="section">
+    <div class="label">Wrong Password</div>
+    <div class="input-wrapper">
+      <input class="input-box" type="password" value="wrongpass" readonly>
+      <div class="error-msg">Incorrect password. Please try again.</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Alert Icons</div>
+    <div class="icon-row">
+      <span class="warning-icon">&#x26A0;&#xFE0F;</span>
+      <span class="error-icon">&#x274C;</span>
+    </div>
+  </div>
+</body>
+</html>

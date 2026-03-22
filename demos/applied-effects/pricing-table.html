@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프라이싱 테이블 — Applied Effects</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0f0f11;
+  color: #e4e4e7;
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Ambient Background ── */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-glow::before, .bg-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.15;
+}
+.bg-glow::before {
+  width: 600px; height: 600px;
+  background: #6366f1;
+  top: -10%; left: -5%;
+}
+.bg-glow::after {
+  width: 500px; height: 500px;
+  background: #8b5cf6;
+  bottom: -10%; right: -5%;
+}
+
+/* ── Header ── */
+.header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 80px 24px 20px;
+}
+.header h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #e4e4e7, #a1a1aa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+}
+.header p {
+  font-size: 1.1rem;
+  color: #71717a;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ── Toggle ── */
+.toggle-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 32px 0 48px;
+}
+.toggle-label {
+  font-size: 0.95rem;
+  color: #a1a1aa;
+  transition: color 0.3s;
+}
+.toggle-label.active { color: #e4e4e7; font-weight: 600; }
+
+.toggle-track {
+  width: 56px;
+  height: 30px;
+  background: #27272a;
+  border-radius: 15px;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid #3f3f46;
+  transition: background 0.3s;
+}
+.toggle-track.annual { background: #4f46e5; border-color: #6366f1; }
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle-track.annual .toggle-thumb { transform: translateX(26px); }
+
+.discount-badge {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  opacity: 0;
+  transform: scale(0.8) translateY(4px);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.discount-badge.show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* ── Cards Grid ── */
+.cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 24px;
+  padding: 0 24px 80px;
+  max-width: 1100px;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ── Card ── */
+.card {
+  flex: 1;
+  min-width: 280px;
+  max-width: 340px;
+  background: rgba(24, 24, 27, 0.8);
+  border: 1px solid #27272a;
+  border-radius: 20px;
+  padding: 40px 32px 36px;
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.4s ease,
+              border-color 0.4s ease;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(99,102,241,0.15);
+  border-color: #3f3f46;
+}
+
+/* ── Featured Card ── */
+.card.featured {
+  border: none;
+  background: rgba(24, 24, 27, 0.9);
+  transform: translateY(40px) scale(1.04);
+  z-index: 2;
+}
+.card.featured.visible {
+  transform: scale(1.04);
+}
+.card.featured:hover {
+  transform: scale(1.04) translateY(-8px);
+  box-shadow: 0 24px 70px rgba(99,102,241,0.2), 0 0 0 1px rgba(99,102,241,0.3);
+}
+
+/* Gradient border for featured */
+.card.featured::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa, #6366f1);
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderShift 4s ease infinite;
+  transition: opacity 0.4s;
+}
+.card.featured:hover::before {
+  animation-duration: 2s;
+  filter: brightness(1.3);
+}
+
+@keyframes borderShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ── Badges ── */
+.badge {
+  position: absolute;
+  top: -12px;
+  right: 24px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+}
+
+/* ── Plan Name ── */
+.plan-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #a1a1aa;
+  margin-bottom: 8px;
+}
+.card.featured .plan-name { color: #a78bfa; }
+
+/* ── Price ── */
+.price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 8px;
+  height: 56px;
+}
+.currency {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #71717a;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.price-value {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fafafa;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.period {
+  font-size: 0.9rem;
+  color: #52525b;
+  margin-left: 2px;
+}
+.price-sub {
+  font-size: 0.85rem;
+  color: #52525b;
+  margin-bottom: 28px;
+  height: 20px;
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #27272a, transparent);
+  margin-bottom: 28px;
+}
+
+/* ── Features ── */
+.features {
+  list-style: none;
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #a1a1aa;
+  line-height: 1.4;
+}
+.features li .check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(99,102,241,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card.featured .check { background: rgba(99,102,241,0.2); }
+.check svg {
+  width: 11px;
+  height: 11px;
+  stroke: #6366f1;
+  stroke-width: 2.5;
+  fill: none;
+}
+
+/* ── CTA Button ── */
+.cta {
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  font-family: inherit;
+}
+.cta-default {
+  background: #27272a;
+  color: #e4e4e7;
+  border: 1px solid #3f3f46;
+}
+.cta-default:hover {
+  background: #3f3f46;
+  border-color: #52525b;
+}
+.cta-primary {
+  background: linear-gradient(135deg, #6366f1, #7c3aed);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+}
+.cta-primary:hover {
+  box-shadow: 0 6px 30px rgba(99,102,241,0.45);
+  transform: translateY(-1px);
+}
+.cta-enterprise {
+  background: transparent;
+  color: #a1a1aa;
+  border: 1px solid #3f3f46;
+}
+.cta-enterprise:hover {
+  background: #18181b;
+  color: #e4e4e7;
+  border-color: #52525b;
+}
+
+/* ── Ripple ── */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  transform: scale(0);
+  animation: rippleAnim 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .cards { flex-direction: column; align-items: center; }
+  .card.featured { transform: translateY(40px) scale(1); }
+  .card.featured.visible { transform: scale(1); }
+  .card.featured:hover { transform: scale(1) translateY(-8px); }
+  .header h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header class="header">
+  <h1>합리적인 요금제를 선택하세요</h1>
+  <p>팀 규모와 필요에 맞는 플랜을 선택하세요. 언제든지 업그레이드하거나 변경할 수 있습니다.</p>
+</header>
+
+<div class="toggle-wrap">
+  <span class="toggle-label monthly active">월간 결제</span>
+  <div class="toggle-track" id="toggle" role="switch" aria-checked="false" tabindex="0">
+    <div class="toggle-thumb"></div>
+  </div>
+  <span class="toggle-label annual">연간 결제</span>
+  <span class="discount-badge" id="discountBadge">20% 할인</span>
+</div>
+
+<div class="cards" id="cards">
+  <!-- 기본 -->
+  <div class="card" data-delay="0">
+    <div class="plan-name">기본</div>
+    <div class="price-wrap">
+      <span class="currency">₩</span>
+      <span class="price-value" data-monthly="29000" data-annual="23000">0</span>
+    </div>
+    <div class="price-sub" data-monthly="월간 결제" data-annual="연 276,000원 (월 환산)">월간 결제</div>
+    <div class="divider"></div>
+    <ul class="features">
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>프로젝트 3개</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>팀원 5명까지</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>기본 분석 도구</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>이메일 지원</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>5GB 저장 공간</li>
+    </ul>
+    <button class="cta cta-default" onclick="ripple(event)">시작하기</button>
+  </div>
+
+  <!-- 프로 (Featured) -->
+  <div class="card featured" data-delay="100">
+    <span class="badge">인기</span>
+    <div class="plan-name">프로</div>
+    <div class="price-wrap">
+      <span class="currency">₩</span>
+      <span class="price-value" data-monthly="79000" data-annual="63000">0</span>
+    </div>
+    <div class="price-sub" data-monthly="월간 결제" data-annual="연 756,000원 (월 환산)">월간 결제</div>
+    <div class="divider"></div>
+    <ul class="features">
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>무제한 프로젝트</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>팀원 25명까지</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>고급 분석 및 리포트</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>우선 지원 (24시간)</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>50GB 저장 공간</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>API 접근 권한</li>
+    </ul>
+    <button class="cta cta-primary" onclick="ripple(event)">프로 시작하기</button>
+  </div>
+
+  <!-- 엔터프라이즈 -->
+  <div class="card" data-delay="200">
+    <div class="plan-name">엔터프라이즈</div>
+    <div class="price-wrap">
+      <span class="currency">₩</span>
+      <span class="price-value" data-monthly="199000" data-annual="159000">0</span>
+    </div>
+    <div class="price-sub" data-monthly="월간 결제" data-annual="연 1,908,000원 (월 환산)">월간 결제</div>
+    <div class="divider"></div>
+    <ul class="features">
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>모든 프로 기능 포함</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>무제한 팀원</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>전용 매니저 배정</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>SLA 99.9% 보장</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>무제한 저장 공간</li>
+      <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></span>맞춤 통합 지원</li>
+    </ul>
+    <button class="cta cta-enterprise" onclick="ripple(event)">영업팀 문의</button>
+  </div>
+</div>
+
+<script>
+// ── Toggle Logic ──
+const toggle = document.getElementById('toggle');
+const badge = document.getElementById('discountBadge');
+const monthlyLabel = document.querySelector('.toggle-label.monthly');
+const annualLabel = document.querySelector('.toggle-label.annual');
+let isAnnual = false;
+
+toggle.addEventListener('click', () => {
+  isAnnual = !isAnnual;
+  toggle.classList.toggle('annual', isAnnual);
+  toggle.setAttribute('aria-checked', isAnnual);
+  monthlyLabel.classList.toggle('active', !isAnnual);
+  annualLabel.classList.toggle('active', isAnnual);
+  badge.classList.toggle('show', isAnnual);
+  updatePrices();
+});
+toggle.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle.click(); }
+});
+
+// ── Animated Price Counter ──
+function animateValue(el, start, end, duration) {
+  const range = end - start;
+  const startTime = performance.now();
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + range * eased);
+    el.textContent = current.toLocaleString('ko-KR');
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function updatePrices() {
+  document.querySelectorAll('.price-value').forEach(el => {
+    const target = isAnnual ? +el.dataset.annual : +el.dataset.monthly;
+    const current = parseInt(el.textContent.replace(/,/g, '')) || 0;
+    animateValue(el, current, target, 500);
+  });
+  document.querySelectorAll('.price-sub').forEach(el => {
+    el.textContent = isAnnual ? el.dataset.annual : el.dataset.monthly;
+  });
+}
+
+// ── Stagger Entrance ──
+function revealCards() {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach((card, i) => {
+    const delay = parseInt(card.dataset.delay) || i * 100;
+    setTimeout(() => card.classList.add('visible'), 200 + delay);
+  });
+}
+
+// ── Ripple Effect ──
+function ripple(e) {
+  const btn = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const r = document.createElement('span');
+  const size = Math.max(rect.width, rect.height);
+  r.className = 'ripple';
+  r.style.width = r.style.height = size + 'px';
+  r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  btn.appendChild(r);
+  r.addEventListener('animationend', () => r.remove());
+}
+
+// ── Init ──
+updatePrices();
+revealCards();
+</script>
+</body>
+</html>

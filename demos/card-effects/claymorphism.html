@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claymorphism Cards</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f0f11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 40px;
+    color: rgba(255,255,255,0.9);
+  }
+  .container {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+  }
+  .clay-card {
+    width: 280px;
+    padding: 32px;
+    border-radius: 24px;
+    border: 2px solid rgba(255,255,255,0.08);
+    transition: transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .clay-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  .clay-card:hover { transform: translateY(-6px) scale(1.02); }
+
+  .clay-card.pink {
+    background: linear-gradient(145deg, #3d2042, #2a1530);
+    box-shadow:
+      0 8px 30px rgba(236, 72, 153, 0.3),
+      0 2px 8px rgba(236, 72, 153, 0.15),
+      inset 0 2px 0 rgba(255,255,255,0.1);
+  }
+  .clay-card.blue {
+    background: linear-gradient(145deg, #1e2a4a, #151d35);
+    box-shadow:
+      0 8px 30px rgba(59, 130, 246, 0.3),
+      0 2px 8px rgba(59, 130, 246, 0.15),
+      inset 0 2px 0 rgba(255,255,255,0.1);
+  }
+  .clay-card.green {
+    background: linear-gradient(145deg, #1a3a2a, #122820);
+    box-shadow:
+      0 8px 30px rgba(52, 211, 153, 0.3),
+      0 2px 8px rgba(52, 211, 153, 0.15),
+      inset 0 2px 0 rgba(255,255,255,0.1);
+  }
+  .clay-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .pink .clay-icon {
+    background: linear-gradient(145deg, #ec4899, #be185d);
+    box-shadow: 0 4px 14px rgba(236,72,153,0.4);
+  }
+  .blue .clay-icon {
+    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+    box-shadow: 0 4px 14px rgba(59,130,246,0.4);
+  }
+  .green .clay-icon {
+    background: linear-gradient(145deg, #34d399, #059669);
+    box-shadow: 0 4px 14px rgba(52,211,153,0.4);
+  }
+  .clay-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .clay-card p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 20px;
+  }
+  .clay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 14px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    color: #fff;
+  }
+  .clay-btn:hover { transform: scale(1.05); }
+  .clay-btn:active { transform: scale(0.97); }
+  .pink .clay-btn {
+    background: linear-gradient(145deg, #ec4899, #db2777);
+    box-shadow: 0 4px 12px rgba(236,72,153,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .blue .clay-btn {
+    background: linear-gradient(145deg, #3b82f6, #2563eb);
+    box-shadow: 0 4px 12px rgba(59,130,246,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .green .clay-btn {
+    background: linear-gradient(145deg, #34d399, #10b981);
+    box-shadow: 0 4px 12px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .clay-stat {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .clay-stat div {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.06);
+    text-align: center;
+    flex: 1;
+  }
+  .clay-stat .num { font-size: 20px; font-weight: 700; }
+  .clay-stat .lbl { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .pink .clay-stat .num { color: #f472b6; }
+  .blue .clay-stat .num { color: #60a5fa; }
+  .green .clay-stat .num { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<h1>Claymorphism</h1>
+<div class="container">
+  <div class="clay-card pink">
+    <div class="clay-icon">&#9829;</div>
+    <h3>Creative Suite</h3>
+    <p>Soft, rounded surfaces with colored shadows that feel like sculpted clay.</p>
+    <button class="clay-btn">Explore &#8594;</button>
+  </div>
+  <div class="clay-card blue">
+    <div class="clay-icon">&#9730;</div>
+    <h3>Cloud Storage</h3>
+    <p>Gentle gradients and pillowy shadows give a playful, tactile quality.</p>
+    <div class="clay-stat">
+      <div><div class="num">84%</div><div class="lbl">Used</div></div>
+      <div><div class="num">2TB</div><div class="lbl">Total</div></div>
+    </div>
+  </div>
+  <div class="clay-card green">
+    <div class="clay-icon">&#9752;</div>
+    <h3>Eco Tracker</h3>
+    <p>Organic shapes and natural tones adapted for dark interfaces.</p>
+    <button class="clay-btn">View Stats &#8594;</button>
+  </div>
+</div>
+</body>
+</html>

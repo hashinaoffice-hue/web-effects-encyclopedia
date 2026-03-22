@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breadcrumbs</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11; color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  h1 {
+    font-size: 2rem; margin-bottom: 12px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 40px; font-size: 0.95rem; }
+  .breadcrumb-bar {
+    display: flex; align-items: center; gap: 0;
+    padding: 14px 24px; background: #18181b;
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;
+    margin-bottom: 30px; min-height: 52px; flex-wrap: wrap;
+  }
+  .crumb {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 14px; border-radius: 8px; font-size: 0.9rem;
+    color: #9ca3af; cursor: pointer; transition: all 0.25s ease;
+    animation: crumbIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0; transform: translateX(-10px);
+    white-space: nowrap;
+  }
+  .crumb:hover { background: rgba(99,102,241,0.12); color: #a5b4fc; }
+  .crumb.active { color: #a5b4fc; font-weight: 600; cursor: default; }
+  .crumb.active:hover { background: transparent; }
+  @keyframes crumbIn { to { opacity: 1; transform: translateX(0); } }
+  .separator {
+    color: #444; font-size: 0.75rem; margin: 0 2px;
+    animation: crumbIn 0.3s ease forwards; opacity: 0;
+  }
+  .nav-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .nav-btn {
+    padding: 12px 28px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; background: rgba(255,255,255,0.04);
+    color: #d4d4d8; font-size: 0.9rem; font-family: inherit; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.3); color: #fff; }
+  .nav-btn.back { border-color: rgba(239,68,68,0.3); }
+  .nav-btn.back:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.5); }
+</style>
+</head>
+<body>
+  <h1>Breadcrumbs</h1>
+  <p class="hint">버튼을 클릭하여 경로를 탐색해보세요</p>
+  <div class="breadcrumb-bar" id="breadcrumbBar"></div>
+  <div class="nav-buttons">
+    <button class="nav-btn back" onclick="goBack()">← 뒤로가기</button>
+    <button class="nav-btn" onclick="navigateTo('문서')">📄 문서</button>
+    <button class="nav-btn" onclick="navigateTo('사진')">🖼️ 사진</button>
+    <button class="nav-btn" onclick="navigateTo('프로젝트')">📁 프로젝트</button>
+    <button class="nav-btn" onclick="navigateTo('설정')">⚙️ 설정</button>
+    <button class="nav-btn" onclick="navigateTo('보관함')">📦 보관함</button>
+  </div>
+
+<script>
+(function() {
+  var path = ['🏠 홈'];
+  var bar = document.getElementById('breadcrumbBar');
+
+  function render() {
+    bar.innerHTML = '';
+    path.forEach(function(name, i) {
+      if (i > 0) {
+        var sep = document.createElement('span');
+        sep.className = 'separator';
+        sep.textContent = '›';
+        sep.style.animationDelay = (i * 0.05) + 's';
+        bar.appendChild(sep);
+      }
+      var crumb = document.createElement('span');
+      crumb.className = 'crumb' + (i === path.length - 1 ? ' active' : '');
+      crumb.textContent = name;
+      crumb.style.animationDelay = (i * 0.06) + 's';
+      if (i < path.length - 1) {
+        (function(idx) {
+          crumb.addEventListener('click', function() {
+            path = path.slice(0, idx + 1);
+            render();
+          });
+        })(i);
+      }
+      bar.appendChild(crumb);
+    });
+  }
+
+  window.navigateTo = function(name) {
+    path.push(name);
+    render();
+  };
+  window.goBack = function() {
+    if (path.length > 1) { path.pop(); render(); }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

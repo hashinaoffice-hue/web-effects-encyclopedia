@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave Text Effect</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Arial Black', Arial, sans-serif;
+  }
+  .container { text-align: center; }
+  .wave-text {
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    gap: 0.02em;
+  }
+  .wave-text span {
+    display: inline-block;
+    color: #e0e0e0;
+    animation: wave 2.4s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { transform: translateY(0); color: #e0e0e0; }
+    25%      { transform: translateY(-0.35em); color: #00e5ff; }
+    50%      { transform: translateY(0); color: #e0e0e0; }
+  }
+  .label {
+    color: #555;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+    margin-top: 2.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="wave-text" id="wave"></div>
+  <div class="label">Wave Text Effect</div>
+</div>
+<script>
+  const text = 'WAVE EFFECT';
+  const container = document.getElementById('wave');
+  text.split('').forEach((char, i) => {
+    const span = document.createElement('span');
+    span.textContent = char === ' ' ? '\u00A0' : char;
+    span.style.animationDelay = (i * 0.1) + 's';
+    container.appendChild(span);
+  });
+</script>
+</body>
+</html>

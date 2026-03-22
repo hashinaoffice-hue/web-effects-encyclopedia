@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metaballs</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; overflow: hidden; }
+  canvas { display: block; }
+  .info {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    font-family: system-ui, sans-serif; color: #fff; opacity: 0.4;
+    font-size: 0.85rem; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="info">마우스를 움직여 메타볼을 끌어당기세요</div>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+const mouse = { x: -1000, y: -1000 };
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+document.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+const colors = [
+  [139, 92, 246],
+  [236, 72, 153],
+  [59, 130, 246],
+  [16, 185, 129],
+  [245, 158, 11],
+  [239, 68, 68],
+];
+
+const blobs = Array.from({ length: 6 }, (_, i) => ({
+  x: Math.random() * W,
+  y: Math.random() * H,
+  vx: (Math.random() - 0.5) * 2,
+  vy: (Math.random() - 0.5) * 2,
+  r: 60 + Math.random() * 40,
+  color: colors[i % colors.length]
+}));
+
+function frame() {
+  const imgData = ctx.createImageData(W, H);
+  const data = imgData.data;
+
+  for (const b of blobs) {
+    const dx = mouse.x - b.x;
+    const dy = mouse.y - b.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 300 && dist > 0) {
+      b.vx += (dx / dist) * 0.3;
+      b.vy += (dy / dist) * 0.3;
+    }
+
+    b.vx *= 0.98;
+    b.vy *= 0.98;
+    b.x += b.vx;
+    b.y += b.vy;
+
+    if (b.x < b.r) { b.x = b.r; b.vx *= -0.8; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -0.8; }
+    if (b.y < b.r) { b.y = b.r; b.vy *= -0.8; }
+    if (b.y > H - b.r) { b.y = H - b.r; b.vy *= -0.8; }
+  }
+
+  const step = 2;
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      let sum = 0;
+      let cr = 0, cg = 0, cb = 0;
+      for (const b of blobs) {
+        const dx = x - b.x;
+        const dy = y - b.y;
+        const field = (b.r * b.r) / (dx * dx + dy * dy + 1);
+        sum += field;
+        cr += field * b.color[0];
+        cg += field * b.color[1];
+        cb += field * b.color[2];
+      }
+
+      if (sum > 1.0) {
+        const inv = 1 / sum;
+        const alpha = Math.min(1, (sum - 1.0) * 3);
+        for (let sy = 0; sy < step && y + sy < H; sy++) {
+          for (let sx = 0; sx < step && x + sx < W; sx++) {
+            const idx = ((y + sy) * W + (x + sx)) * 4;
+            data[idx] = Math.min(255, cr * inv);
+            data[idx + 1] = Math.min(255, cg * inv);
+            data[idx + 2] = Math.min(255, cb * inv);
+            data[idx + 3] = alpha * 255;
+          }
+        }
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swipe Actions - 스와이프 액션</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: #888; margin-bottom: 1.5rem; }
+  .list { width: 380px; display: flex; flex-direction: column; gap: 12px; }
+  .item-wrapper {
+    position: relative;
+    height: 72px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .actions {
+    position: absolute;
+    top: 0; right: 0;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+  .action-btn {
+    width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+  }
+  .action-btn.archive { background: #3498db; }
+  .action-btn.delete { background: #e74c3c; }
+  .item {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: #1e1e24;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+    transition: none;
+    z-index: 2;
+  }
+  .item .icon { font-size: 1.5rem; margin-right: 14px; }
+  .item .label { flex: 1; }
+  .item .arrow { color: #555; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>스와이프 액션</h1>
+<p class="hint">왼쪽으로 스와이프해보세요</p>
+<div class="list" id="list"></div>
+<script>
+(function() {
+  const items = [
+    { icon: '📩', label: '새로운 메시지가 도착했습니다' },
+    { icon: '📅', label: '내일 오전 10시 회의 알림' },
+    { icon: '🎉', label: '이벤트 당첨을 축하합니다' },
+  ];
+
+  const list = document.getElementById('list');
+  const THRESHOLD = 80;
+  const ACTION_WIDTH = 160;
+
+  items.forEach((data, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'item-wrapper';
+    wrapper.innerHTML = `
+      <div class="actions">
+        <button class="action-btn archive">보관</button>
+        <button class="action-btn delete">삭제</button>
+      </div>
+      <div class="item">
+        <span class="icon">${data.icon}</span>
+        <span class="label">${data.label}</span>
+        <span class="arrow">›</span>
+      </div>
+    `;
+    list.appendChild(wrapper);
+
+    const item = wrapper.querySelector('.item');
+    let startX = 0, currentX = 0, isDragging = false, isOpen = false;
+
+    item.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX - currentX;
+      item.style.transition = 'none';
+      item.setPointerCapture(e.pointerId);
+    });
+
+    item.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      let dx = e.clientX - startX;
+      dx = Math.min(0, Math.max(-ACTION_WIDTH, dx));
+      currentX = dx;
+      item.style.transform = `translateX(${dx}px)`;
+    });
+
+    item.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      item.style.transition = 'transform 0.35s cubic-bezier(.4,0,.2,1)';
+
+      if (Math.abs(currentX) > THRESHOLD) {
+        currentX = -ACTION_WIDTH;
+        isOpen = true;
+      } else {
+        currentX = 0;
+        isOpen = false;
+      }
+      item.style.transform = `translateX(${currentX}px)`;
+    });
+
+    wrapper.querySelector('.action-btn.delete').addEventListener('click', () => {
+      item.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+      item.style.transform = 'translateX(-100%)';
+      item.style.opacity = '0';
+      setTimeout(() => {
+        wrapper.style.transition = 'height 0.3s ease, margin 0.3s ease, opacity 0.3s ease';
+        wrapper.style.height = '0';
+        wrapper.style.marginBottom = '0';
+        wrapper.style.opacity = '0';
+        setTimeout(() => wrapper.remove(), 300);
+      }, 300);
+    });
+
+    wrapper.querySelector('.action-btn.archive').addEventListener('click', () => {
+      item.style.transition = 'transform 0.35s cubic-bezier(.4,0,.2,1)';
+      currentX = 0;
+      isOpen = false;
+      item.style.transform = 'translateX(0)';
+    });
+  });
+})();
+</script>
+</body>
+</html>

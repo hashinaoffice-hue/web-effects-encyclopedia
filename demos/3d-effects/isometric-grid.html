@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isometric Grid</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f0f11;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #14b8a6, #22c55e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hint { color: #888; margin-bottom: 40px; font-size: 0.95rem; }
+  .iso-scene {
+    transform: rotateX(60deg) rotateZ(-45deg);
+    transform-style: preserve-3d;
+    display: grid;
+    grid-template-columns: repeat(5, 70px);
+    grid-template-rows: repeat(5, 70px);
+    gap: 6px;
+  }
+  .cube {
+    width: 70px;
+    height: 70px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+  }
+  .cube:hover {
+    transform: translateZ(30px);
+  }
+  .cube-face {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cube .top {
+    transform: translateZ(var(--h));
+  }
+  .cube .front {
+    width: 70px;
+    height: var(--h);
+    transform-origin: bottom;
+    transform: rotateX(-90deg) translateY(calc(var(--h) * -1));
+    top: auto;
+    bottom: 0;
+    position: absolute;
+    filter: brightness(0.7);
+  }
+  .cube .right {
+    width: var(--h);
+    height: 70px;
+    transform-origin: left;
+    transform: rotateY(90deg);
+    left: 70px;
+    position: absolute;
+    filter: brightness(0.5);
+  }
+</style>
+</head>
+<body>
+  <h1>Isometric Grid</h1>
+  <p class="hint">마우스를 올려보세요</p>
+  <div class="iso-scene" id="grid"></div>
+<script>
+(function() {
+  var grid = document.getElementById('grid');
+  var colors = [
+    ['#6366f1','#818cf8','#a5b4fc'],
+    ['#ec4899','#f472b6','#f9a8d4'],
+    ['#14b8a6','#2dd4bf','#5eead4'],
+    ['#f59e0b','#fbbf24','#fde68a'],
+    ['#ef4444','#f87171','#fca5a5'],
+    ['#22c55e','#4ade80','#86efac'],
+    ['#8b5cf6','#a78bfa','#c4b5fd'],
+    ['#06b6d4','#22d3ee','#67e8f9']
+  ];
+  var heights = [
+    [30,20,40,25,35],
+    [20,45,30,40,20],
+    [35,25,50,20,30],
+    [25,40,20,35,45],
+    [40,30,35,25,20]
+  ];
+
+  for (var r = 0; r < 5; r++) {
+    for (var c = 0; c < 5; c++) {
+      var h = heights[r][c];
+      var ci = (r + c) % colors.length;
+      var cube = document.createElement('div');
+      cube.className = 'cube';
+      cube.style.setProperty('--h', h + 'px');
+
+      var top = document.createElement('div');
+      top.className = 'cube-face top';
+      top.style.background = colors[ci][0];
+
+      var front = document.createElement('div');
+      front.className = 'cube-face front';
+      front.style.background = colors[ci][1];
+      front.style.height = h + 'px';
+
+      var right = document.createElement('div');
+      right.className = 'cube-face right';
+      right.style.background = colors[ci][2];
+      right.style.width = h + 'px';
+
+      cube.appendChild(top);
+      cube.appendChild(front);
+      cube.appendChild(right);
+      grid.appendChild(cube);
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Highlight on Scroll</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f0f11; color: #fff; font-family: 'Segoe UI', sans-serif; }
+  .instruction { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-size: 14px; backdrop-filter: blur(8px); }
+  .spacer { height: 50vh; display: flex; align-items: center; justify-content: center; }
+  .spacer p { font-size: 16px; opacity: 0.3; }
+  .highlight-section { max-width: 700px; margin: 0 auto; padding: 80px 32px; }
+  .highlight-section h2 { font-size: 28px; margin-bottom: 40px; text-align: center; color: #a78bfa; }
+  .highlight-text { font-size: 22px; line-height: 2.2; }
+  .highlight-text .word { color: rgba(255, 255, 255, 0.15); transition: color 0.3s ease; display: inline; }
+  .highlight-text .word.lit { color: #fff; }
+  .highlight-text .word.accent { color: #a78bfa; }
+  .section-divider { height: 1px; max-width: 200px; margin: 60px auto; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); }
+  .highlight-section-2 { max-width: 700px; margin: 0 auto; padding: 80px 32px; }
+  .highlight-section-2 h2 { font-size: 28px; margin-bottom: 40px; text-align: center; color: #34d399; }
+  .highlight-text-2 .word.accent { color: #34d399; }
+  .progress-indicator { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .progress-bar-vertical { width: 3px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { width: 100%; height: 0%; background: linear-gradient(180deg, #7c3aed, #10b981); border-radius: 2px; transition: height 0.1s linear; }
+  .progress-label { font-size: 10px; opacity: 0.4; writing-mode: vertical-rl; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="instruction">아래로 스크롤하세요 ↓</div>
+
+<div class="progress-indicator">
+  <div class="progress-bar-vertical"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span class="progress-label">진행률</span>
+</div>
+
+<div class="spacer"><p>천천히 스크롤해 보세요</p></div>
+
+<section class="highlight-section" id="section1">
+  <h2>디자인 철학</h2>
+  <div class="highlight-text" id="text1"></div>
+</section>
+
+<div class="section-divider"></div>
+
+<section class="highlight-section highlight-section-2" id="section2">
+  <h2>개발 원칙</h2>
+  <div class="highlight-text highlight-text-2" id="text2"></div>
+</section>
+
+<div class="spacer"><p>끝</p></div>
+
+<script>
+(function() {
+  var paragraph1 = '좋은 디자인은 보이지 않는 곳에서 시작됩니다. 사용자가 자연스럽게 흐름을 따라갈 수 있도록, 모든 요소는 목적을 가지고 배치되어야 합니다. 색상, 여백, 타이포그래피는 서로 조화를 이루며 하나의 이야기를 만들어냅니다. 복잡함 속에서 단순함을 찾는 것, 그것이 디자인의 본질입니다.';
+  var paragraph2 = '코드는 사람이 읽기 위해 작성됩니다. 기계가 실행하는 것은 부수적인 효과일 뿐입니다. 깨끗한 코드는 의도를 명확하게 전달하고, 변경에 유연하게 대응합니다. 테스트는 자신감의 원천이며, 리팩토링은 성장의 과정입니다. 함께 만드는 코드는 혼자 만드는 코드보다 강합니다.';
+
+  var accentWords1 = ['디자인', '자연스럽게', '조화', '단순함', '본질'];
+  var accentWords2 = ['코드', '의도', '자신감', '성장', '강합니다'];
+
+  function wrapWords(text, container, accentList) {
+    var chars = text.split('');
+    var words = [];
+    var currentWord = '';
+
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i] === ' ' || chars[i] === ',' || chars[i] === '.') {
+        if (currentWord.length > 0) {
+          words.push(currentWord);
+          currentWord = '';
+        }
+        words.push(chars[i]);
+      } else {
+        currentWord += chars[i];
+      }
+    }
+    if (currentWord.length > 0) words.push(currentWord);
+
+    var html = '';
+    var wordIndex = 0;
+    for (var j = 0; j < words.length; j++) {
+      if (words[j] === ' ') {
+        html += ' ';
+      } else if (words[j] === ',' || words[j] === '.') {
+        html += '<span class="word" data-index="' + wordIndex + '">' + words[j] + '</span>';
+        wordIndex++;
+      } else {
+        var isAccent = false;
+        for (var k = 0; k < accentList.length; k++) {
+          if (words[j].indexOf(accentList[k]) !== -1) { isAccent = true; break; }
+        }
+        html += '<span class="word' + (isAccent ? ' accent-word' : '') + '" data-index="' + wordIndex + '">' + words[j] + '</span>';
+        wordIndex++;
+      }
+    }
+    container.innerHTML = html;
+    return wordIndex;
+  }
+
+  var container1 = document.getElementById('text1');
+  var container2 = document.getElementById('text2');
+  var totalWords1 = wrapWords(paragraph1, container1, accentWords1);
+  var totalWords2 = wrapWords(paragraph2, container2, accentWords2);
+
+  var progressFill = document.getElementById('progressFill');
+
+  function updateHighlight() {
+    var vh = window.innerHeight;
+    var scrollY = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - vh;
+    var totalProgress = docHeight > 0 ? scrollY / docHeight : 0;
+    progressFill.style.height = (totalProgress * 100) + '%';
+
+    highlightSection(document.getElementById('section1'), container1, totalWords1);
+    highlightSection(document.getElementById('section2'), container2, totalWords2);
+  }
+
+  function highlightSection(section, container, totalWords) {
+    var rect = section.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var sectionStart = vh * 0.8;
+    var sectionEnd = vh * 0.2;
+    var progress = 0;
+
+    if (rect.top < sectionStart && rect.bottom > sectionEnd) {
+      var total = sectionStart - sectionEnd;
+      var current = sectionStart - rect.top;
+      var sectionHeight = rect.height - (vh - sectionStart) - sectionEnd;
+      if (sectionHeight > 0) {
+        progress = Math.max(0, Math.min(1, current / sectionHeight));
+      }
+    } else if (rect.bottom <= sectionEnd) {
+      progress = 1;
+    }
+
+    var litCount = Math.floor(progress * totalWords);
+    var wordEls = container.querySelectorAll('.word');
+    for (var i = 0; i < wordEls.length; i++) {
+      var idx = parseInt(wordEls[i].dataset.index);
+      if (idx < litCount) {
+        wordEls[i].classList.add('lit');
+        if (wordEls[i].classList.contains('accent-word')) {
+          wordEls[i].classList.add('accent');
+        }
+      } else {
+        wordEls[i].classList.remove('lit');
+        wordEls[i].classList.remove('accent');
+      }
+    }
+  }
+
+  window.addEventListener('scroll', updateHighlight, { passive: true });
+  updateHighlight();
+})();
+</script>
+</body>
+</html>
